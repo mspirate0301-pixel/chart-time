@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0b0f19">
-<title>MTF 3分割ローソク足・1画面マトリクス</title>
+<meta name="apple-mobile-web-app-title" content="MTF時間軸">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<title>MTF時間軸</title>
 <style>
   :root {
     --bg: #0b0f19;
@@ -13,15 +16,12 @@
     --text: #f1f5f9;
     --muted: #94a3b8;
     --accent: #38bdf8;
-    --p1: #10b981; /* 第1分割: 序盤・流れ（順張り） */
-    --p2: #f59e0b; /* 第2分割: 中盤・流れ（押し戻り・不自然逆行） */
-    --p3: #f43f5e; /* 第3分割: 終盤・反発（確定攻防） */
+    --p1: #10b981;
+    --p2: #f59e0b;
+    --p3: #f43f5e;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-  /* =========================================================
-     PC・大画面用レイアウト（既存デザイン維持・1画面完結）
-     ========================================================= */
   html, body {
     height: 100vh;
     width: 100vw;
@@ -40,7 +40,6 @@
     background-color: #0b0f19;
   }
 
-  /* トップバー */
   .topbar {
     flex: 0 0 auto;
     display: flex;
@@ -119,7 +118,6 @@
     font-size: 0.75rem;
   }
 
-  /* PC用テーブル */
   .matrix-box {
     flex: 1 1 auto;
     background: var(--card);
@@ -194,7 +192,6 @@
     margin-top: 2px;
   }
 
-  /* 3分割バー */
   .div3-bar {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -236,7 +233,6 @@
     color: var(--muted);
   }
 
-  /* 狙い */
   .badge {
     display: inline-block;
     padding: 2px 8px;
@@ -258,7 +254,6 @@
     text-overflow: ellipsis;
   }
 
-  /* TargetChange 操作ガイド＆MTF構成 */
   .tc-guide-wrap {
     display: flex;
     flex-direction: column;
@@ -300,7 +295,6 @@
   .mtf-cell span { color: var(--muted); font-size: 0.62rem; display: block; }
   .mtf-cell strong { color: var(--accent); font-weight: 700; }
 
-  /* ホールド・幅 */
   .hold-main {
     font-size: 0.73rem;
     font-weight: 700;
@@ -318,7 +312,6 @@
     text-overflow: ellipsis;
   }
 
-  /* フッター凡例（TargetChange操作メモ付き） */
   .footer {
     flex: 0 0 auto;
     display: flex;
@@ -348,17 +341,12 @@
     color: var(--accent);
   }
 
-  /* モバイル専用要素（PCでは非表示） */
   .mobile-sync-bar,
   .mobile-cards,
   .modal-backdrop {
     display: none;
   }
 
-  /* =========================================================
-     iPhone・スマホ用ノンスクロール1画面圧縮レイアウト（幅 768px 以下）
-     PC側には一切影響しない
-     ========================================================= */
   @media (max-width: 768px) {
     html {
       background-color: #0b0f19 !important;
@@ -378,7 +366,6 @@
       gap: 4px;
     }
 
-    /* トップバー：1行に凝縮 */
     .topbar {
       padding: 4px 8px;
       gap: 4px;
@@ -421,7 +408,6 @@
       margin-left: -14px;
     }
 
-    /* スマホ専用：優位性・喧嘩アラート1行バー */
     .mobile-sync-bar {
       display: block;
       flex: 0 0 auto;
@@ -435,13 +421,11 @@
       text-overflow: ellipsis;
     }
 
-    /* PCテーブル・フッターを隠す */
     .matrix-box,
     .footer {
       display: none;
     }
 
-    /* 全6軸を残り高さに均等配分（1画面完結・スクロールなし） */
     .mobile-cards {
       display: flex;
       flex-direction: column;
@@ -467,7 +451,6 @@
       background: linear-gradient(90deg, rgba(56, 189, 248, 0.12) 0%, var(--card) 100%);
     }
 
-    /* 1段目：時間足・確定時刻・残り時間 ＋ 狙いバッジ */
     .m-row1 {
       display: flex;
       justify-content: space-between;
@@ -505,7 +488,6 @@
       flex-shrink: 0;
     }
 
-    /* 2段目：3分割バー（高さをスリム化） */
     .m-card .div3-bar {
       margin-bottom: 0;
       gap: 2px;
@@ -516,7 +498,6 @@
       border-radius: 3px;
     }
 
-    /* 3段目：TargetChange操作ボタン ＋ MTF4画面（1行圧縮） */
     .m-row3 {
       display: flex;
       justify-content: space-between;
@@ -539,7 +520,6 @@
       text-overflow: ellipsis;
     }
 
-    /* タップ詳細ポップアップ */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -619,7 +599,6 @@
 </head>
 <body>
 <div class="app">
-  <!-- トップバー -->
   <div class="topbar">
     <div class="clock-wrap">
       <div class="clock" id="clock">--:--:--</div>
@@ -636,10 +615,8 @@
     </div>
   </div>
 
-  <!-- スマホ専用：優位性・喧嘩1行バー -->
   <div class="mobile-sync-bar sync-good" id="mobile-sync-status">判定中...</div>
 
-  <!-- PC用：1画面完結マトリクス -->
   <div class="matrix-box">
     <table>
       <thead>
@@ -655,10 +632,8 @@
     </table>
   </div>
 
-  <!-- iPhone・スマホ用：ノンスクロール1画面6軸コンパクトカード -->
   <div class="mobile-cards" id="mobile-cards"></div>
 
-  <!-- フッター凡例＆TargetChange操作メモ（PC用） -->
   <div class="footer">
     <div class="legend-group">
       <span><strong>① 序盤:</strong> 流れ(順張り)</span>
@@ -671,7 +646,6 @@
   </div>
 </div>
 
-<!-- スマホ用タップ詳細モーダル -->
 <div class="modal-backdrop" id="modal" onclick="closeModal()">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-title" id="m-title">--</div>
@@ -689,7 +663,6 @@
   let simMin = null;
   let latestRows = [];
 
-  // TargetChangeインジ用シート準拠（【流れ狙い】と【反発狙い】の2モード）
   const MTF_MAP = {
     D1:  { flow: ["D1", "H4", "H1", "M5"],    bounce: ["D1", "H1", "M15", "M1"] },
     H4:  { flow: ["H4", "H1", "M15", "M1"],   bounce: ["H4", "M15", "M5", "15s"] },
@@ -942,7 +915,6 @@
     mSyncEl.className = `mobile-sync-bar ${sync.cls}`;
     mSyncEl.textContent = sync.short;
 
-    // 1. PC用テーブル描画
     const tbody = document.getElementById("matrix-body");
     tbody.innerHTML = latestRows.map(r => {
       const divUnit = formatDivTime(r.thirdSec);
@@ -998,7 +970,6 @@
       `;
     }).join("");
 
-    // 2. iPhone・スマホ用ノンスクロール1画面6軸カード描画
     const mobileEl = document.getElementById("mobile-cards");
     mobileEl.innerHTML = latestRows.map((r, i) => `
       <div class="m-card ${r.isHot ? 'row-hot' : ''}" onclick="openModal(${i})">
