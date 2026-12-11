@@ -3,18 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MTF 3Div Matrix Nav</title>
+<title>MTF時間軸 ナビゲーター</title>
 <style>
   :root {
     --bg-primary: #0b0f19;
     --bg-card: #131a2a;
-    --bg-subcard: #0f1522;
+    --bg-sub: #0e1422;
     --border-color: #232d42;
     --text-main: #f1f5f9;
     --text-muted: #94a3b8;
     --accent-cyan: #38bdf8;
-    --accent-flow: #3b82f6;
-    --accent-rebound: #f97316;
+    --accent-gold: #fbbf24;
     --color-mn1: #3b82f6;
     --color-w1: #06b6d4;
     --color-d1: #ef4444;
@@ -23,8 +22,10 @@
     --color-m30: #32cd32;
     --color-m15: #98fb98;
     --color-m5: #c0c0c0;
-    --color-m1: #c0c0c0;
-    --color-sec: #e879f9;
+    --color-m1: #94a3b8;
+    --phase-1: #3b82f6;
+    --phase-2: #eab308;
+    --phase-3: #ef4444;
   }
 
   * {
@@ -47,72 +48,62 @@
     display: flex;
     flex-direction: column;
     height: 100dvh;
-    max-width: 1440px;
+    max-width: 1480px;
     margin: 0 auto;
-    padding: 10px 14px;
-    gap: 10px;
+    padding: 8px 12px;
+    gap: 6px;
   }
 
-  header {
+  /* トップバー */
+  .top-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 8px 14px;
+    border-radius: 10px;
+    padding: 6px 12px;
     gap: 8px;
     flex-shrink: 0;
   }
 
-  .title-clock-group {
+  .brand-clock {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
   }
 
-  .app-title {
+  .brand-title {
     font-size: 0.95rem;
     font-weight: 800;
-    color: var(--text-main);
-    letter-spacing: 0.03em;
-  }
-
-  .clock-box {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    background-color: #090d16;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 4px 10px;
-  }
-
-  .jst-tag {
-    font-size: 0.7rem;
-    font-weight: 700;
     color: var(--accent-cyan);
+    white-space: nowrap;
   }
 
-  .jst-time {
-    font-size: 1.05rem;
+  .clock-time {
+    font-size: 1.25rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
+    color: var(--text-main);
   }
 
-  .controls-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+  .jst-status {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background-color: #090d16;
+    border: 1px solid var(--border-color);
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
   }
 
+  /* 3モード切替タブ */
   .mode-tabs {
     display: flex;
     background-color: #090d16;
     border-radius: 8px;
-    padding: 3px;
+    padding: 2px;
     border: 1px solid var(--border-color);
   }
 
@@ -120,8 +111,8 @@
     background: transparent;
     border: none;
     color: var(--text-muted);
-    padding: 5px 14px;
-    font-size: 0.85rem;
+    padding: 4px 12px;
+    font-size: 0.8rem;
     font-weight: 700;
     border-radius: 6px;
     cursor: pointer;
@@ -134,409 +125,698 @@
     color: #090d16;
   }
 
-  .dst-btn {
+  .right-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ctrl-btn {
     background-color: #1e293b;
     border: 1px solid #334155;
     color: var(--text-main);
-    padding: 5px 10px;
-    font-size: 0.78rem;
+    padding: 4px 9px;
+    font-size: 0.75rem;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 6px;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 5px;
     white-space: nowrap;
   }
 
-  .dst-badge {
-    font-size: 0.68rem;
-    padding: 1px 5px;
-    border-radius: 4px;
-    background-color: rgba(56, 189, 248, 0.15);
-    color: var(--accent-cyan);
+  .ctrl-btn:hover {
+    background-color: #293548;
   }
 
-  .matrix-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    flex: 1;
-    min-height: 0;
+  .ctrl-btn.test-active {
+    background-color: rgba(251, 191, 36, 0.2);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
   }
 
-  .base-card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-top-width: 4px;
-    border-radius: 12px;
-    padding: 10px 12px;
+  /* 高RR銘柄バー */
+  .rr-bar {
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 0;
-  }
-
-  .card-top {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid var(--border-color);
-    padding-bottom: 6px;
+    justify-content: space-between;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.12), rgba(251, 191, 36, 0.10));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 8px;
+    padding: 5px 12px;
+    gap: 8px;
     flex-shrink: 0;
   }
 
-  .base-tf-title {
+  .rr-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .star-icon {
+    color: var(--accent-gold);
+    font-size: 0.95rem;
+  }
+
+  .rr-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .rr-pairs {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--accent-gold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rr-session {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    background-color: rgba(11, 15, 25, 0.7);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* メインテーブルエリア */
+  .table-wrapper {
+    flex: 1;
+    min-height: 0;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  table.mtf-table {
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .mtf-table thead th {
+    background-color: #0e1422;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+  }
+
+  .col-tf     { width: 14%; }
+  .col-phase  { width: 22%; }
+  .col-aim    { width: 23%; }
+  .col-tc     { width: 27%; }
+  .col-hold   { width: 14%; }
+
+  .mtf-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s;
+  }
+
+  .mtf-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .mtf-table td {
+    padding: 6px 8px;
+    vertical-align: middle;
+    overflow: hidden;
+  }
+
+  /* 時間軸 / 確定セル */
+  .tf-cell {
+    border-left: 4px solid transparent;
+  }
+
+  .tf-top {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: 5px;
   }
 
   .tf-code {
-    font-size: 1.25rem;
+    font-size: 1.05rem;
     font-weight: 800;
   }
 
-  .tf-sub {
-    font-size: 0.75rem;
+  .tf-jp {
+    font-size: 0.72rem;
     color: var(--text-muted);
-    font-weight: 600;
   }
 
-  .timer-pill {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+  .tf-rem {
+    font-size: 0.95rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  .tf-close {
+    font-size: 0.68rem;
+    color: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
 
-  .rem-text {
-    font-size: 0.9rem;
+  /* ローソク足形成過程（時間3分割）セル */
+  .phase-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+
+  .phase-badge {
+    font-size: 0.75rem;
     font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .phase-badge.p1 { background-color: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+  .phase-badge.p2 { background-color: rgba(234, 179, 8, 0.2);  color: #facc15; }
+  .phase-badge.p3 { background-color: rgba(239, 68, 68, 0.2);  color: #f87171; }
+
+  .phase-pct {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .seg-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    height: 7px;
+    background-color: #080c14;
+    padding: 1px;
+    border-radius: 4px;
+  }
+
+  .seg-part {
+    background-color: #1e293b;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .seg-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.25s linear;
+  }
+
+  .seg-part:nth-child(1) .seg-fill { background-color: var(--phase-1); }
+  .seg-part:nth-child(2) .seg-fill { background-color: var(--phase-2); }
+  .seg-part:nth-child(3) .seg-fill { background-color: var(--phase-3); }
+
+  .phase-desc {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 今の狙い・見るポイントセル */
+  .aim-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .aim-title.flow { color: #60a5fa; }
+  .aim-title.rebound { color: #fb923c; }
+
+  .aim-point {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* TargetChange 押すボタン＆4画面セル */
+  .tc-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .tc-btn-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .tc-btn-pill.flow {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+
+  .tc-btn-pill.rebound {
+    background-color: #ea580c;
+    color: #ffffff;
+  }
+
+  .tc-screens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .scr-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    background-color: #090d16;
+    border: 1px solid #263248;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .scr-tag.sec {
+    border-color: rgba(232, 121, 249, 0.5);
+    color: #f0abfc;
+  }
+
+  /* ホールド / 狙う幅セル */
+  .hold-time {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .hold-pips {
+    font-size: 0.72rem;
+    color: var(--accent-cyan);
+    font-weight: 700;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  /* フッターガイド */
+  .footer-guide {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .footer-guide strong {
     color: var(--text-main);
   }
 
-  .rem-text.urgent {
-    color: #f87171;
-  }
-
-  .close-text {
-    font-size: 0.68rem;
-    color: var(--text-muted);
-  }
-
-  .plans-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .plan-box {
-    background-color: var(--bg-subcard);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .plan-box.flow {
-    border-left: 3px solid var(--accent-flow);
-  }
-
-  .plan-box.rebound {
-    border-left: 3px solid var(--accent-rebound);
-  }
-
-  .plan-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .plan-badge {
-    font-size: 0.75rem;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 4px;
-    letter-spacing: 0.04em;
-  }
-
-  .plan-box.flow .plan-badge {
-    background-color: rgba(59, 130, 246, 0.18);
-    color: #60a5fa;
-  }
-
-  .plan-box.rebound .plan-badge {
-    background-color: rgba(249, 115, 22, 0.18);
-    color: #fb923c;
-  }
-
-  .plan-role {
-    font-size: 0.68rem;
-    color: var(--text-muted);
-  }
-
-  .tf-chain {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    margin: auto 0;
-  }
-
-  .chain-slot {
-    background-color: #090d16;
-    border: 1px solid #1e293b;
-    border-radius: 6px;
-    padding: 5px 2px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
+  /* モーダル（テスト時刻設定用） */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    z-index: 100;
     align-items: center;
     justify-content: center;
+    padding: 16px;
   }
 
-  .slot-pos {
-    font-size: 0.6rem;
-    color: var(--text-muted);
-    margin-bottom: 2px;
+  .modal-backdrop.open {
+    display: flex;
   }
 
-  .slot-tf {
-    font-size: 0.85rem;
+  .modal-box {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal-title {
+    font-size: 0.95rem;
     font-weight: 800;
-    line-height: 1.1;
+    color: var(--accent-cyan);
   }
 
-  .slot-note {
-    font-size: 0.58rem;
-    color: var(--color-sec);
-    margin-top: 1px;
-    font-weight: 700;
+  .modal-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 
+  .modal-row label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .modal-row input {
+    background-color: #090d16;
+    border: 1px solid #334155;
+    color: var(--text-main);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* スマホ（iPhone）対応：1画面ノンスクロール */
   @media (max-width: 900px) {
     .app-container {
-      padding: 6px 8px;
-      gap: 6px;
+      padding: 4px 6px;
+      gap: 4px;
     }
 
-    header {
-      padding: 6px 8px;
-      gap: 6px;
+    .top-bar {
+      padding: 4px 8px;
+      gap: 4px;
     }
 
-    .title-clock-group {
-      width: 100%;
-      justify-content: space-between;
+    .brand-title {
+      font-size: 0.8rem;
     }
 
-    .app-title {
-      font-size: 0.85rem;
+    .clock-time {
+      font-size: 1rem;
     }
 
-    .jst-time {
-      font-size: 0.95rem;
-    }
-
-    .controls-group {
-      width: 100%;
-      justify-content: space-between;
-    }
-
-    .mode-tabs {
-      flex: 1;
-    }
-
-    .mode-btn {
-      flex: 1;
-      padding: 5px 4px;
-      font-size: 0.78rem;
-    }
-
-    .dst-btn {
-      padding: 5px 7px;
-      font-size: 0.72rem;
-    }
-
-    .matrix-grid {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      gap: 6px;
-    }
-
-    .base-card {
-      padding: 7px 8px;
-      border-radius: 9px;
-      gap: 5px;
-    }
-
-    .card-top {
-      padding-bottom: 4px;
-    }
-
-    .tf-code {
-      font-size: 1.05rem;
-    }
-
-    .tf-sub {
-      font-size: 0.68rem;
-    }
-
-    .rem-text {
-      font-size: 0.78rem;
-    }
-
-    .close-text {
-      display: none;
-    }
-
-    .plans-wrapper {
-      gap: 5px;
-    }
-
-    .plan-box {
-      padding: 5px 6px;
-      border-radius: 6px;
-    }
-
-    .plan-badge {
-      font-size: 0.68rem;
+    .jst-status {
+      font-size: 0.64rem;
       padding: 1px 5px;
     }
 
-    .plan-role {
+    .mode-btn {
+      padding: 3px 8px;
+      font-size: 0.72rem;
+    }
+
+    .ctrl-btn {
+      padding: 3px 6px;
+      font-size: 0.68rem;
+    }
+
+    .rr-bar {
+      padding: 3px 8px;
+    }
+
+    .rr-label, .star-icon {
+      font-size: 0.7rem;
+    }
+
+    .rr-pairs {
+      font-size: 0.76rem;
+    }
+
+    .rr-session {
+      font-size: 0.65rem;
+      padding: 1px 6px;
+    }
+
+    .mtf-table thead {
       display: none;
     }
 
-    .tf-chain {
-      gap: 3px;
+    .mtf-table, .mtf-table tbody {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
     }
 
-    .chain-slot {
-      padding: 3px 1px;
-      border-radius: 4px;
+    .mtf-table tbody tr {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 24% 38% 38%;
+      align-items: center;
+      padding: 2px 4px;
+      min-height: 0;
     }
 
-    .slot-pos {
-      font-size: 0.54rem;
+    .mtf-table td {
+      padding: 2px 4px;
+    }
+
+    .col-hold {
+      display: none;
+    }
+
+    .col-phase {
+      display: none;
+    }
+
+    .tf-code {
+      font-size: 0.92rem;
+    }
+
+    .tf-jp {
+      font-size: 0.62rem;
+    }
+
+    .tf-rem {
+      font-size: 0.8rem;
+      margin-top: 0;
+    }
+
+    .tf-close {
+      display: none;
+    }
+
+    .aim-title {
+      font-size: 0.72rem;
       margin-bottom: 1px;
     }
 
-    .slot-tf {
-      font-size: 0.74rem;
+    .aim-point {
+      font-size: 0.62rem;
+      -webkit-line-clamp: 2;
     }
 
-    .slot-note {
-      font-size: 0.52rem;
+    .tc-top {
+      margin-bottom: 2px;
+      gap: 4px;
+    }
+
+    .tc-btn-pill {
+      font-size: 0.64rem;
+      padding: 1px 5px;
+    }
+
+    .scr-tag {
+      font-size: 0.6rem;
+      padding: 0 3px;
+    }
+
+    .footer-guide {
+      display: none;
     }
   }
 </style>
 </head>
 <body>
 <div class="app-container">
-  <header>
-    <div class="title-clock-group">
-      <div class="app-title">MTF 3Div Matrix Nav</div>
-      <div class="clock-box">
-        <span class="jst-tag">JST</span>
-        <span class="jst-time" id="currentTime">--:--:--</span>
-      </div>
+  <!-- トップバー -->
+  <header class="top-bar">
+    <div class="brand-clock">
+      <div class="brand-title">MTF時間軸</div>
+      <div class="clock-time" id="currentTime">--:--:--</div>
+      <div class="jst-status" id="jstStatus">JST 判定中...</div>
     </div>
 
-    <div class="controls-group">
-      <div class="mode-tabs" role="tablist">
-        <button class="mode-btn" data-mode="swing" role="tab">スイング</button>
-        <button class="mode-btn active" data-mode="daytrade" role="tab">デイトレ</button>
-        <button class="mode-btn" data-mode="scalp" role="tab">スキャル</button>
-      </div>
-      <button class="dst-btn" id="dstToggleBtn" title="クリックで自動/夏時間/冬時間を切替">
-        <span id="dstText">冬時間 (7:00)</span>
-        <span class="dst-badge" id="dstModeBadge">自動</span>
-      </button>
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-btn" data-mode="swing" role="tab">スイング</button>
+      <button class="mode-btn active" data-mode="daytrade" role="tab">デイトレ</button>
+      <button class="mode-btn" data-mode="scalp" role="tab">スキャル</button>
+    </div>
+
+    <div class="right-controls">
+      <button class="ctrl-btn" id="dstToggleBtn">自動判定中...</button>
+      <button class="ctrl-btn" id="testTimeBtn">テスト: 現在</button>
     </div>
   </header>
 
-  <main class="matrix-grid" id="matrixGrid"></main>
+  <!-- 高RR銘柄バー -->
+  <div class="rr-bar">
+    <div class="rr-left">
+      <span class="star-icon">★</span>
+      <span class="rr-label">今の高RR銘柄:</span>
+      <span class="rr-pairs" id="rrPairs">--</span>
+    </div>
+    <div class="rr-session" id="rrSession">判定中...</div>
+  </div>
+
+  <!-- メインテーブル -->
+  <div class="table-wrapper">
+    <table class="mtf-table">
+      <thead>
+        <tr>
+          <th class="col-tf">時間軸 / 確定</th>
+          <th class="col-phase">ローソク足形成過程（時間3分割）</th>
+          <th class="col-aim">今の狙い・見るポイント</th>
+          <th class="col-tc">TargetChange 押すボタン＆4画面</th>
+          <th class="col-hold">ホールド / 狙う幅</th>
+        </tr>
+      </thead>
+      <tbody id="mtfTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- フッターガイド -->
+  <footer class="footer-guide">
+    <div><strong>① 序盤:</strong> 流れ(順張り)　<strong>② 中盤:</strong> 流れ(押し戻り/不自然逆行)　<strong>③ 終盤:</strong> 反発(確定攻防)</div>
+    <div><strong>TargetChange連携:</strong> 左上基準足を合わせる → <strong>[流れ]</strong> or <strong>[反発]</strong> ボタンを押す → 確認後 <strong>Rキー</strong>で保存 / <strong>A・S</strong>で切替 / <strong>Pキー</strong>で一括削除</div>
+  </footer>
+</div>
+
+<!-- テスト時刻設定モーダル -->
+<div class="modal-backdrop" id="testModal">
+  <div class="modal-box">
+    <div class="modal-title">テスト時刻シミュレーション（JST）</div>
+    <div class="modal-row">
+      <label for="testDatetimeInput">検証したい日時を指定（ローソク足3分割・時間帯別高RR銘柄を即確認できます）</label>
+      <input type="datetime-local" id="testDatetimeInput" step="60">
+    </div>
+    <div class="modal-actions">
+      <button class="ctrl-btn" id="resetTestBtn">現在時刻に戻す</button>
+      <button class="ctrl-btn" id="applyTestBtn" style="background-color: var(--accent-cyan); color: #090d16; border-color: var(--accent-cyan);">適用</button>
+      <button class="ctrl-btn" id="closeModalBtn">閉じる</button>
+    </div>
+  </div>
 </div>
 
 <script>
-  const TF_META = {
-    MN1: { name: '月足',    color: 'var(--color-mn1)' },
-    W1:  { name: '週足',    color: 'var(--color-w1)' },
-    D1:  { name: '日足',    color: 'var(--color-d1)' },
-    H4:  { name: '4時間足', color: 'var(--color-h4)' },
-    H1:  { name: '1時間足', color: 'var(--color-h1)' },
-    M30: { name: '30分足',  color: 'var(--color-m30)' },
-    M15: { name: '15分足',  color: 'var(--color-m15)' },
-    M5:  { name: '5分足',   color: 'var(--color-m5)' },
-    M1:  { name: '1分足',   color: 'var(--color-m1)' }
-  };
-
-  // TargetChangeシート準拠の【流れ狙い】【反発狙い】4チャート構成
-  const SETUP_DATA = {
-    MN1: {
-      flow:    [ { tf: 'MN1' }, { tf: 'W1' },  { tf: 'D1' },  { tf: 'H1' } ],
-      rebound: [ { tf: 'MN1' }, { tf: 'D1' },  { tf: 'H4' },  { tf: 'M15' } ]
-    },
-    W1: {
-      flow:    [ { tf: 'W1' },  { tf: 'D1' },  { tf: 'H4' },  { tf: 'M15' } ],
-      rebound: [ { tf: 'W1' },  { tf: 'H4' },  { tf: 'H1' },  { tf: 'M5' } ]
-    },
-    D1: {
-      flow:    [ { tf: 'D1' },  { tf: 'H4' },  { tf: 'H1' },  { tf: 'M5' } ],
-      rebound: [ { tf: 'D1' },  { tf: 'H1' },  { tf: 'M15' }, { tf: 'M1' } ]
-    },
-    H4: {
-      flow:    [ { tf: 'H4' },  { tf: 'H1' },  { tf: 'M15' }, { tf: 'M1' } ],
-      rebound: [ { tf: 'H4' },  { tf: 'M15' }, { tf: 'M5' },  { tf: 'M1', note: '15s' } ]
-    },
-    H1: {
-      flow:    [ { tf: 'H1' },  { tf: 'M15' }, { tf: 'M5' },  { tf: 'M1', note: '15s' } ],
-      rebound: [ { tf: 'H1' },  { tf: 'M5' },  { tf: 'M1' },  { tf: 'M1', note: '5s' } ]
-    },
-    M30: {
-      flow:    [ { tf: 'M30' }, { tf: 'M15' }, { tf: 'M5' },  { tf: 'M1', note: '15s' } ],
-      rebound: [ { tf: 'M30' }, { tf: 'M5' },  { tf: 'M1' },  { tf: 'M1', note: '5s' } ]
-    },
-    M15: {
-      flow:    [ { tf: 'M15' }, { tf: 'M5' },  { tf: 'M1' },  { tf: 'M1', note: '5s' } ],
-      rebound: [ { tf: 'M15' }, { tf: 'M1' },  { tf: 'M1', note: '15s' }, { tf: 'M1', note: '1s' } ]
-    },
-    M5: {
-      flow:    [ { tf: 'M5' },  { tf: 'M1' },  { tf: 'M1', note: '15s' }, { tf: 'M1', note: '1s' } ],
-      rebound: [ { tf: 'M5' },  { tf: 'M1', note: '15s' }, { tf: 'M1', note: '5s' }, { tf: 'M1', note: '1s' } ]
-    }
-  };
-
+  // 3モード構成（デイトレにM30を追加した4足構成）
   const MODES = {
     swing:    ['MN1', 'W1', 'D1', 'H4'],
     daytrade: ['D1', 'H4', 'H1', 'M30'],
     scalp:    ['H1', 'M30', 'M15', 'M5']
   };
 
-  const SLOT_LABELS = ['①左上', '②上中', '③上右', '④下大'];
+  const TF_INFO = {
+    MN1: {
+      jp: '月足',
+      color: 'var(--color-mn1)',
+      hold: '数週間〜数ヶ月',
+      pips: '300〜800 pips',
+      flow:    { btn: '流れ', screens: ['①MN1', '②W1', '③D1', '④H1'] },
+      rebound: { btn: '反発', screens: ['①MN1', '②D1', '③H4', '④M15'] }
+    },
+    W1: {
+      jp: '週足',
+      color: 'var(--color-w1)',
+      hold: '数日〜2週間',
+      pips: '150〜400 pips',
+      flow:    { btn: '流れ', screens: ['①W1', '②D1', '③H4', '④M15'] },
+      rebound: { btn: '反発', screens: ['①W1', '②H4', '③H1', '④M5'] }
+    },
+    D1: {
+      jp: '日足',
+      color: 'var(--color-d1)',
+      hold: '半日〜数日',
+      pips: '60〜150 pips',
+      flow:    { btn: '流れ', screens: ['①D1', '②H4', '③H1', '④M5'] },
+      rebound: { btn: '反発', screens: ['①D1', '②H1', '③M15', '④M1'] }
+    },
+    H4: {
+      jp: '4時間足',
+      color: 'var(--color-h4)',
+      hold: '2〜8時間',
+      pips: '30〜80 pips',
+      flow:    { btn: '流れ', screens: ['①H4', '②H1', '③M15', '④M1'] },
+      rebound: { btn: '反発', screens: ['①H4', '②M15', '③M5', '④M1(15s)'] }
+    },
+    H1: {
+      jp: '1時間足',
+      color: 'var(--color-h1)',
+      hold: '30分〜3時間',
+      pips: '15〜40 pips',
+      flow:    { btn: '流れ', screens: ['①H1', '②M15', '③M5', '④M1(15s)'] },
+      rebound: { btn: '反発', screens: ['①H1', '②M5', '③M1', '④M1(5s)'] }
+    },
+    M30: {
+      jp: '30分足',
+      color: 'var(--color-m30)',
+      hold: '15分〜1.5時間',
+      pips: '10〜25 pips',
+      flow:    { btn: '流れ', screens: ['①M30', '②M15', '③M5', '④M1(15s)'] },
+      rebound: { btn: '反発', screens: ['①M30', '②M5', '③M1', '④M1(5s)'] }
+    },
+    M15: {
+      jp: '15分足',
+      color: 'var(--color-m15)',
+      hold: '10分〜45分',
+      pips: '8〜20 pips',
+      flow:    { btn: '流れ', screens: ['①M15', '②M5', '③M1', '④M1(5s)'] },
+      rebound: { btn: '反発', screens: ['①M15', '②M1', '③M1(15s)', '④M1(1s)'] }
+    },
+    M5: {
+      jp: '5分足',
+      color: 'var(--color-m5)',
+      hold: '3分〜15分',
+      pips: '4〜12 pips',
+      flow:    { btn: '流れ', screens: ['①M5', '②M1', '③M1(15s)', '④M1(1s)'] },
+      rebound: { btn: '反発', screens: ['①M5', '②M1(15s)', '③M1(5s)', '④M1(1s)'] }
+    }
+  };
 
-  let currentMode = localStorage.getItem('mtf_matrix_mode') || 'daytrade';
+  let currentMode = localStorage.getItem('mtf_v1_mode') || 'daytrade';
   if (!MODES[currentMode]) currentMode = 'daytrade';
 
-  let dstSetting = localStorage.getItem('mtf_matrix_dst') || 'auto';
+  // 'auto' | 'summer' | 'winter'
+  let dstSetting = localStorage.getItem('mtf_v1_dst') || 'auto';
+
+  // テスト時刻用（null の場合はリアルタイム現在時刻）
+  let testBaseDate = null;
+  let testRealStartMs = null;
 
   function getJSTNow() {
+    if (testBaseDate && testRealStartMs !== null) {
+      const elapsed = Date.now() - testRealStartMs;
+      return new Date(testBaseDate.getTime() + elapsed);
+    }
     const now = new Date();
     const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
     return new Date(utcMs + 9 * 3600000);
   }
 
   function isAutoUSDST(jstDate) {
-    const estMs = jstDate.getTime() - 14 * 3600000;
-    const est = new Date(estMs);
+    const est = new Date(jstDate.getTime() - 14 * 3600000);
     const year = est.getFullYear();
     const month = est.getMonth() + 1;
     const day = est.getDate();
@@ -594,8 +874,7 @@
     } else if (tfId === 'H4') {
       const baseDay = new Date(y, m, d, d1CloseHour, 0, 0, 0);
       if (jstNow < baseDay) baseDay.setDate(baseDay.getDate() - 1);
-      const elapsedHours = Math.floor((jstNow - baseDay) / 3600000);
-      const blockIndex = Math.floor(elapsedHours / 4);
+      const blockIndex = Math.floor((jstNow - baseDay) / (4 * 3600000));
       start = new Date(baseDay.getTime() + blockIndex * 4 * 3600000);
       end = new Date(start.getTime() + 4 * 3600000);
     } else if (tfId === 'D1') {
@@ -618,7 +897,6 @@
         end = getFirstTradingDayOfMonth(y, m + 1, d1CloseHour);
       }
     }
-
     return { start, end };
   }
 
@@ -631,9 +909,9 @@
     const secs = totalSec % 60;
     const pad = (n) => String(n).padStart(2, '0');
 
-    if (days > 0) return `${days}d ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
-    if (tfId === 'M5' || tfId === 'M15' || tfId === 'M30') return `${pad(mins)}:${pad(secs)}`;
-    return `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    if (days > 0) return `残 ${days}日 ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    if (tfId === 'M5' || tfId === 'M15' || tfId === 'M30') return `残 ${pad(mins)}:${pad(secs)}`;
+    return `残 ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
   }
 
   function formatCloseTime(dateObj, tfId) {
@@ -642,69 +920,127 @@
     const dd = pad(dateObj.getDate());
     const hh = pad(dateObj.getHours());
     const min = pad(dateObj.getMinutes());
-    if (tfId === 'MN1' || tfId === 'W1' || tfId === 'D1') return `${mm}/${dd} ${hh}:${min}`;
-    return `${hh}:${min}`;
+    if (tfId === 'MN1' || tfId === 'W1' || tfId === 'D1') return `${mm}/${dd} ${hh}:${min} 確定`;
+    return `${hh}:${min} 確定`;
   }
 
-  function renderSlot(slot, idx) {
-    const meta = TF_META[slot.tf];
-    const color = slot.note ? 'var(--color-sec)' : meta.color;
-    return `
-      <div class="chain-slot">
-        <span class="slot-pos">${SLOT_LABELS[idx]}</span>
-        <span class="slot-tf" style="color: ${color};">${slot.tf}</span>
-        ${slot.note ? `<span class="slot-note">(${slot.note})</span>` : ''}
-      </div>
-    `;
+  // 時間帯別の高RR銘柄判定（JST基準）
+  function getHighRRSession(jstNow) {
+    const dow = jstNow.getDay();
+    const h = jstNow.getHours();
+
+    if ((dow === 6 && h >= 7) || dow === 0 || (dow === 1 && h < 6)) {
+      return {
+        session: '週末休場中（月曜オープン待機）',
+        pairs: '休場中（週明けの窓開き・初動方向を確認）'
+      };
+    }
+
+    if (h >= 7 && h < 15) {
+      return {
+        session: '東京時間（オセアニア〜仲値・アジア）',
+        pairs: 'USD/JPY ・ AUD/JPY ・ AUD/USD ・ NZD/JPY'
+      };
+    } else if (h >= 15 && h < 21) {
+      return {
+        session: '欧州・ロンドン時間（トレンド発生・初動）',
+        pairs: 'EUR/USD ・ GBP/USD ・ GBP/JPY ・ EUR/JPY ・ GOLD'
+      };
+    } else if (h >= 21 || h < 2) {
+      return {
+        session: 'NY時間（ロンドン重複・最大ボラティリティ）',
+        pairs: 'GOLD (XAUUSD) ・ USD/JPY ・ EUR/USD ・ US30 / NAS100'
+      };
+    } else {
+      return {
+        session: 'NY後半〜早朝ロールオーバー（レンジ・確定攻防）',
+        pairs: 'USD/JPY ・ EUR/USD（スプレッド拡大に注意）'
+      };
+    }
   }
 
-  function renderMatrix() {
-    const grid = document.getElementById('matrixGrid');
+  // 時間3分割フェーズ判定（0〜33.3%: 序盤 / 33.3〜66.6%: 中盤 / 66.6〜100%: 終盤）
+  function getCandlePhase(progressPct) {
+    if (progressPct < 33.34) {
+      return {
+        num: 1,
+        cls: 'p1',
+        label: '① 序盤 (流れ)',
+        sub: 'ブレイク初動・ヒゲ形成確認',
+        strategyType: 'flow',
+        aimTitle: '【流れ狙い】初動の順張り',
+        aimPoint: '確定足方向へのブレイク追随・下位足押し目買い/戻り売り'
+      };
+    } else if (progressPct < 66.67) {
+      return {
+        num: 2,
+        cls: 'p2',
+        label: '② 中盤 (流れ)',
+        sub: '押し戻り形成・不自然逆行監視',
+        strategyType: 'flow',
+        aimTitle: '【流れ狙い】押し戻り・不自然逆行',
+        aimPoint: '半値〜61.8%押し戻りからの再加速、または急逆行の否定狙い'
+      };
+    } else {
+      return {
+        num: 3,
+        cls: 'p3',
+        label: '③ 終盤 (反発)',
+        sub: '確定攻防・上位足ライン到達',
+        strategyType: 'rebound',
+        aimTitle: '【反発狙い】確定前の逆張り攻防',
+        aimPoint: '上位足サポレジ到達でのヒゲ巻き返し・確定に向けた利食い反転'
+      };
+    }
+  }
+
+  function renderTableSkeleton() {
+    const tbody = document.getElementById('mtfTableBody');
     const tfList = MODES[currentMode];
 
-    grid.innerHTML = tfList.map(tfId => {
-      const meta = TF_META[tfId];
-      const setup = SETUP_DATA[tfId];
+    tbody.innerHTML = tfList.map(tfId => {
+      const info = TF_INFO[tfId];
       return `
-        <section class="base-card" style="border-top-color: ${meta.color};">
-          <div class="card-top">
-            <div class="base-tf-title">
-              <span class="tf-code" style="color: ${meta.color};">${tfId}</span>
-              <span class="tf-sub">${meta.name}基準</span>
+        <tr id="row-${tfId}">
+          <td class="col-tf tf-cell" style="border-left-color: ${info.color};">
+            <div class="tf-top">
+              <span class="tf-code" style="color: ${info.color};">${tfId}</span>
+              <span class="tf-jp">${info.jp}</span>
             </div>
-            <div class="timer-pill">
-              <span class="rem-text" id="rem-${tfId}">--:--</span>
-              <span class="close-text" id="close-${tfId}">確定 --:--</span>
-            </div>
-          </div>
+            <div class="tf-rem" id="rem-${tfId}">--:--</div>
+            <div class="tf-close" id="close-${tfId}">--:-- 確定</div>
+          </td>
 
-          <div class="plans-wrapper">
-            <div class="plan-box flow">
-              <div class="plan-header">
-                <span class="plan-badge">【流れ狙い】</span>
-                <span class="plan-role">順張り・推進波</span>
-              </div>
-              <div class="tf-chain">
-                ${setup.flow.map((s, i) => renderSlot(s, i)).join('')}
-              </div>
+          <td class="col-phase">
+            <div class="phase-header">
+              <span class="phase-badge p1" id="pbadge-${tfId}">① 序盤</span>
+              <span class="phase-pct" id="ppct-${tfId}">0%</span>
             </div>
+            <div class="seg-bar">
+              <div class="seg-part"><div class="seg-fill" id="seg1-${tfId}"></div></div>
+              <div class="seg-part"><div class="seg-fill" id="seg2-${tfId}"></div></div>
+              <div class="seg-part"><div class="seg-fill" id="seg3-${tfId}"></div></div>
+            </div>
+            <div class="phase-desc" id="pdesc-${tfId}">--</div>
+          </td>
 
-            <div class="plan-box rebound">
-              <div class="plan-header">
-                <span class="plan-badge">【反発狙い】</span>
-                <span class="plan-role">逆張り・転換点</span>
-              </div>
-              <div class="tf-chain">
-                ${setup.rebound.map((s, i) => renderSlot(s, i)).join('')}
-              </div>
-            </div>
-          </div>
-        </section>
+          <td class="col-aim">
+            <div class="aim-title flow" id="aimtitle-${tfId}">--</div>
+            <div class="aim-point" id="aimpoint-${tfId}">--</div>
+          </td>
+
+          <td class="col-tc" id="tc-${tfId}"></td>
+
+          <td class="col-hold">
+            <div class="hold-time">${info.hold}</div>
+            <div class="hold-pips">${info.pips}</div>
+          </td>
+        </tr>
       `;
     }).join('');
   }
 
-  function updateTimers() {
+  function updateAll() {
     const jstNow = getJSTNow();
     const pad = (n) => String(n).padStart(2, '0');
 
@@ -714,57 +1050,153 @@
     const summer = isSummerTime(jstNow);
     const d1CloseHour = summer ? 6 : 7;
 
-    document.getElementById('dstText').textContent = summer ? '夏時間 (6:00)' : '冬時間 (7:00)';
-    const badgeMap = { auto: '自動', summer: '手動', winter: '手動' };
-    document.getElementById('dstModeBadge').textContent = badgeMap[dstSetting];
+    document.getElementById('jstStatus').textContent =
+      summer ? 'JST 夏時間 (日足 6:00)' : 'JST 冬時間 (日足 7:00)';
+
+    const dstBtn = document.getElementById('dstToggleBtn');
+    if (dstSetting === 'auto') {
+      dstBtn.textContent = `自動判定中 (${summer ? '夏' : '冬'})`;
+    } else if (dstSetting === 'summer') {
+      dstBtn.textContent = '手動: 夏時間 (6:00)';
+    } else {
+      dstBtn.textContent = '手動: 冬時間 (7:00)';
+    }
+
+    const rr = getHighRRSession(jstNow);
+    document.getElementById('rrPairs').textContent = rr.pairs;
+    document.getElementById('rrSession').textContent = rr.session;
 
     const tfList = MODES[currentMode];
     for (const tfId of tfList) {
-      const { end } = getTimeframeBounds(tfId, jstNow, d1CloseHour);
+      const info = TF_INFO[tfId];
+      const { start, end } = getTimeframeBounds(tfId, jstNow, d1CloseHour);
+      const totalMs = end - start;
+      const elapsedMs = jstNow - start;
       const remMs = end - jstNow;
+      const pct = Math.min(100, Math.max(0, (elapsedMs / totalMs) * 100));
 
       const remEl = document.getElementById(`rem-${tfId}`);
       const closeEl = document.getElementById(`close-${tfId}`);
+      if (remEl) remEl.textContent = formatRemaining(remMs, tfId);
+      if (closeEl) closeEl.textContent = formatCloseTime(end, tfId);
 
-      if (remEl && closeEl) {
-        remEl.textContent = `残 ${formatRemaining(remMs, tfId)}`;
-        closeEl.textContent = `確定 ${formatCloseTime(end, tfId)}`;
+      // 3分割ゲージ更新
+      const s1 = Math.min(100, Math.max(0, (pct / 33.333) * 100));
+      const s2 = pct <= 33.333 ? 0 : Math.min(100, ((pct - 33.333) / 33.333) * 100);
+      const s3 = pct <= 66.666 ? 0 : Math.min(100, ((pct - 66.666) / 33.334) * 100);
 
-        const urgentThreshold = (tfId === 'M5') ? 60000 : 600000;
-        if (remMs <= urgentThreshold && remMs > 0) {
-          remEl.classList.add('urgent');
-        } else {
-          remEl.classList.remove('urgent');
-        }
+      const seg1El = document.getElementById(`seg1-${tfId}`);
+      const seg2El = document.getElementById(`seg2-${tfId}`);
+      const seg3El = document.getElementById(`seg3-${tfId}`);
+      if (seg1El) seg1El.style.width = `${s1.toFixed(1)}%`;
+      if (seg2El) seg2El.style.width = `${s2.toFixed(1)}%`;
+      if (seg3El) seg3El.style.width = `${s3.toFixed(1)}%`;
+
+      const phase = getCandlePhase(pct);
+      const pBadge = document.getElementById(`pbadge-${tfId}`);
+      const pPct = document.getElementById(`ppct-${tfId}`);
+      const pDesc = document.getElementById(`pdesc-${tfId}`);
+
+      if (pBadge) {
+        pBadge.className = `phase-badge ${phase.cls}`;
+        pBadge.textContent = phase.label;
+      }
+      if (pPct) pPct.textContent = `${pct.toFixed(0)}%`;
+      if (pDesc) pDesc.textContent = phase.sub;
+
+      const aimTitle = document.getElementById(`aimtitle-${tfId}`);
+      const aimPoint = document.getElementById(`aimpoint-${tfId}`);
+      if (aimTitle) {
+        aimTitle.className = `aim-title ${phase.strategyType}`;
+        aimTitle.textContent = phase.aimTitle;
+      }
+      if (aimPoint) aimPoint.textContent = phase.aimPoint;
+
+      // TargetChangeボタン＆4画面表示（現在のフェーズに応じた推奨ボタンを強調＋4画面構成）
+      const tcEl = document.getElementById(`tc-${tfId}`);
+      if (tcEl) {
+        const rec = info[phase.strategyType];
+        const btnCls = phase.strategyType;
+        const screensHtml = rec.screens.map(s => {
+          const isSec = s.includes('s)');
+          return `<span class="scr-tag ${isSec ? 'sec' : ''}">${s}</span>`;
+        }).join('');
+
+        tcEl.innerHTML = `
+          <div class="tc-top">
+            <span class="tc-btn-pill ${btnCls}">[${rec.btn}] ボタン</span>
+            <span style="font-size:0.68rem; color:var(--text-muted);">左上 ${tfId} 基準</span>
+          </div>
+          <div class="tc-screens">${screensHtml}</div>
+        `;
       }
     }
   }
 
+  // モード切替イベント
   document.querySelectorAll('.mode-btn').forEach(btn => {
-    if (btn.dataset.mode === currentMode) btn.classList.add('active');
-    else btn.classList.remove('active');
-
+    btn.classList.toggle('active', btn.dataset.mode === currentMode);
     btn.addEventListener('click', () => {
       currentMode = btn.dataset.mode;
-      localStorage.setItem('mtf_matrix_mode', currentMode);
+      localStorage.setItem('mtf_v1_mode', currentMode);
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      renderMatrix();
-      updateTimers();
+      renderTableSkeleton();
+      updateAll();
     });
   });
 
+  // サマータイム切替イベント
   document.getElementById('dstToggleBtn').addEventListener('click', () => {
     if (dstSetting === 'auto') dstSetting = 'summer';
     else if (dstSetting === 'summer') dstSetting = 'winter';
     else dstSetting = 'auto';
-    localStorage.setItem('mtf_matrix_dst', dstSetting);
-    updateTimers();
+    localStorage.setItem('mtf_v1_dst', dstSetting);
+    updateAll();
   });
 
-  renderMatrix();
-  updateTimers();
-  setInterval(updateTimers, 250);
+  // テスト時刻モーダル制御
+  const testModal = document.getElementById('testModal');
+  const testBtn = document.getElementById('testTimeBtn');
+  const testInput = document.getElementById('testDatetimeInput');
+
+  testBtn.addEventListener('click', () => {
+    const cur = getJSTNow();
+    const pad = (n) => String(n).padStart(2, '0');
+    testInput.value = `${cur.getFullYear()}-${pad(cur.getMonth() + 1)}-${pad(cur.getDate())}T${pad(cur.getHours())}:${pad(cur.getMinutes())}`;
+    testModal.classList.add('open');
+  });
+
+  document.getElementById('closeModalBtn').addEventListener('click', () => {
+    testModal.classList.remove('open');
+  });
+
+  document.getElementById('applyTestBtn').addEventListener('click', () => {
+    if (testInput.value) {
+      const [datePart, timePart] = testInput.value.split('T');
+      const [y, m, d] = datePart.split('-').map(Number);
+      const [hh, mm] = timePart.split(':').map(Number);
+      testBaseDate = new Date(y, m - 1, d, hh, mm, 0, 0);
+      testRealStartMs = Date.now();
+      testBtn.textContent = `テスト: ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      testBtn.classList.add('test-active');
+      updateAll();
+    }
+    testModal.classList.remove('open');
+  });
+
+  document.getElementById('resetTestBtn').addEventListener('click', () => {
+    testBaseDate = null;
+    testRealStartMs = null;
+    testBtn.textContent = 'テスト: 現在';
+    testBtn.classList.remove('test-active');
+    testModal.classList.remove('open');
+    updateAll();
+  });
+
+  renderTableSkeleton();
+  updateAll();
+  setInterval(updateAll, 250);
 </script>
 </body>
 </html>
