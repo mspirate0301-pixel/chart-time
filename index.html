@@ -85,6 +85,16 @@
     align-items: center;
     gap: 6px;
   }
+  .dst-badge {
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
   button {
     background: #1e293b;
     color: var(--text);
@@ -94,11 +104,6 @@
     font-size: 0.78rem;
     cursor: pointer;
     font-weight: 600;
-  }
-  button.active {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: rgba(56, 189, 248, 0.12);
   }
   input[type="time"] {
     background: #0b0f19;
@@ -392,6 +397,10 @@
     .controls {
       gap: 4px;
     }
+    .dst-badge {
+      padding: 2px 6px;
+      font-size: 0.66rem;
+    }
     .controls button {
       padding: 3px 6px;
       font-size: 0.68rem;
@@ -606,7 +615,7 @@
       <span class="sync-alert sync-good" id="sync-status">判定中...</span>
     </div>
     <div class="controls">
-      <button class="active" id="dst-btn" onclick="toggleDST()">冬時間 (D1=7時)</button>
+      <span class="dst-badge" id="dst-status">自動判定中...</span>
       <div class="sim-wrap">
         <span class="sim-label">テスト:</span>
         <input type="time" id="sim-input" onchange="setSim(this.value)">
@@ -659,7 +668,6 @@
 </div>
 
 <script>
-  let isSummer = false;
   let simMin = null;
   let latestRows = [];
 
@@ -671,15 +679,6 @@
     M15: { flow: ["M15", "M5", "M1", "5s"],   bounce: ["M15", "M1", "15s", "1s"] },
     M5:  { flow: ["M5", "M1", "15s", "1s"],   bounce: ["M5", "15s", "5s", "1s"] }
   };
-
-  function toggleDST() {
-    isSummer = !isSummer;
-    const isMobile = window.innerWidth <= 768;
-    document.getElementById("dst-btn").textContent = isMobile
-      ? (isSummer ? "夏(6時)" : "冬(7時)")
-      : (isSummer ? "夏時間 (D1=6時)" : "冬時間 (D1=7時)");
-    render();
-  }
 
   function setSim(val) {
     if (!val) { simMin = null; return; }
@@ -701,6 +700,25 @@
       jst.setHours(Math.floor(simMin / 60), simMin % 60, now.getSeconds());
     }
     return jst;
+  }
+
+  // 米国サマータイム（US DST）自動判定関数（ニューヨーク時間基準・MT5サーバー時間連動）
+  // 3月第2日曜 02:00 EST (日本時間 16:00) 〜 11月第1日曜 02:00 EDT (日本時間 15:00)
+  function isUSDSTAuto(jstDate) {
+    const year = jstDate.getFullYear();
+    // 3月第2日曜を計算（3月1日の曜日から算出）
+    const mar1Dow = new Date(year, 2, 1).getDay(); // 0=日曜
+    const secondSunMar = 1 + ((7 - mar1Dow) % 7) + 7;
+    // 米国東部標準時(EST = UTC-5) 3月第2日曜 02:00 = 日本時間(JST = UTC+9) 同日 16:00
+    const dstStartJST = new Date(year, 2, secondSunMar, 16, 0, 0);
+
+    // 11月第1日曜を計算（11月1日の曜日から算出）
+    const nov1Dow = new Date(year, 10, 1).getDay();
+    const firstSunNov = 1 + ((7 - nov1Dow) % 7);
+    // 米国東部夏時間(EDT = UTC-4) 11月第1日曜 02:00 = 日本時間(JST = UTC+9) 同日 15:00
+    const dstEndJST = new Date(year, 10, firstSunNov, 15, 0, 0);
+
+    return jstDate >= dstStartJST && jstDate < dstEndJST;
   }
 
   function getSessionLabel(h) {
@@ -864,13 +882,14 @@
     const m = now.getMinutes();
     const s = now.getSeconds();
     const isMobile = window.innerWidth <= 768;
+    const isSummer = isUSDSTAuto(now);
 
     document.getElementById("clock").textContent =
       `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     document.getElementById("session").textContent = isMobile ? getSessionShort(h) : getSessionLabel(h);
-    document.getElementById("dst-btn").textContent = isMobile
-      ? (isSummer ? "夏(6時)" : "冬(7時)")
-      : (isSummer ? "夏時間 (D1=6時)" : "冬時間 (D1=7時)");
+    document.getElementById("dst-status").textContent = isMobile
+      ? (isSummer ? "自動:夏(6時)" : "自動:冬(7時)")
+      : (isSummer ? "自動:夏時間 (D1=6時)" : "自動:冬時間 (D1=7時)");
 
     const d1StartHour = isSummer ? 6 : 7;
     const secDay = h * 3600 + m * 60 + s;
