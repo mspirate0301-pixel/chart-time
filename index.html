@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MTF Countdown Clock</title>
+<title>MTF 3Div Matrix Nav</title>
 <style>
   :root {
     --bg-primary: #0b0f19;
     --bg-card: #131a2a;
-    --bg-card-urgent: #221420;
+    --bg-subcard: #0f1522;
     --border-color: #232d42;
     --text-main: #f1f5f9;
     --text-muted: #94a3b8;
     --accent-cyan: #38bdf8;
+    --accent-flow: #3b82f6;
+    --accent-rebound: #f97316;
     --color-mn1: #3b82f6;
     --color-w1: #06b6d4;
     --color-d1: #ef4444;
@@ -21,6 +23,8 @@
     --color-m30: #32cd32;
     --color-m15: #98fb98;
     --color-m5: #c0c0c0;
+    --color-m1: #c0c0c0;
+    --color-sec: #e879f9;
   }
 
   * {
@@ -43,10 +47,10 @@
     display: flex;
     flex-direction: column;
     height: 100dvh;
-    max-width: 1400px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 12px 16px;
-    gap: 12px;
+    padding: 10px 14px;
+    gap: 10px;
   }
 
   header {
@@ -57,41 +61,50 @@
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 12px;
-    padding: 10px 16px;
-    gap: 10px;
+    padding: 8px 14px;
+    gap: 8px;
     flex-shrink: 0;
   }
 
-  .clock-group {
+  .title-clock-group {
     display: flex;
-    align-items: baseline;
-    gap: 12px;
+    align-items: center;
+    gap: 14px;
   }
 
-  .jst-label {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--accent-cyan);
-    letter-spacing: 0.05em;
-  }
-
-  .current-time {
-    font-size: 1.65rem;
+  .app-title {
+    font-size: 0.95rem;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
     letter-spacing: 0.03em;
   }
 
-  .current-date {
-    font-size: 0.85rem;
-    color: var(--text-muted);
+  .clock-box {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    background-color: #090d16;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 4px 10px;
+  }
+
+  .jst-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+  }
+
+  .jst-time {
+    font-size: 1.05rem;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
 
   .controls-group {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
 
@@ -107,12 +120,12 @@
     background: transparent;
     border: none;
     color: var(--text-muted);
-    padding: 6px 14px;
+    padding: 5px 14px;
     font-size: 0.85rem;
     font-weight: 700;
     border-radius: 6px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     white-space: nowrap;
   }
 
@@ -125,160 +138,211 @@
     background-color: #1e293b;
     border: 1px solid #334155;
     color: var(--text-main);
-    padding: 6px 12px;
-    font-size: 0.8rem;
+    padding: 5px 10px;
+    font-size: 0.78rem;
     font-weight: 600;
     border-radius: 8px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 6px;
-    transition: background-color 0.2s;
+    gap: 5px;
     white-space: nowrap;
   }
 
-  .dst-btn:hover {
-    background-color: #293548;
-  }
-
   .dst-badge {
-    font-size: 0.7rem;
-    padding: 2px 5px;
+    font-size: 0.68rem;
+    padding: 1px 5px;
     border-radius: 4px;
     background-color: rgba(56, 189, 248, 0.15);
     color: var(--accent-cyan);
   }
 
-  .status-banner {
-    display: none;
-    background-color: rgba(234, 179, 8, 0.15);
-    border: 1px solid rgba(234, 179, 8, 0.4);
-    color: #fde047;
-    text-align: center;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-
-  .cards-grid {
+  .matrix-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
+    gap: 10px;
     flex: 1;
     min-height: 0;
   }
 
-  .tf-card {
+  .base-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-top-width: 4px;
-    border-radius: 14px;
-    padding: 18px;
+    border-radius: 12px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: background-color 0.3s, border-color 0.3s;
+    gap: 8px;
     min-height: 0;
   }
 
-  .tf-card.urgent {
-    background-color: var(--bg-card-urgent);
-    border-color: rgba(239, 68, 68, 0.5);
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 6px;
+    flex-shrink: 0;
   }
 
-  .card-header {
+  .base-tf-title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .tf-code {
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .tf-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .timer-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rem-text {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .rem-text.urgent {
+    color: #f87171;
+  }
+
+  .close-text {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  .plans-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .plan-box {
+    background-color: var(--bg-subcard);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .plan-box.flow {
+    border-left: 3px solid var(--accent-flow);
+  }
+
+  .plan-box.rebound {
+    border-left: 3px solid var(--accent-rebound);
+  }
+
+  .plan-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
 
-  .tf-code {
-    font-size: 1.5rem;
+  .plan-badge {
+    font-size: 0.75rem;
     font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
     letter-spacing: 0.04em;
   }
 
-  .tf-name {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-weight: 600;
+  .plan-box.flow .plan-badge {
+    background-color: rgba(59, 130, 246, 0.18);
+    color: #60a5fa;
   }
 
-  .countdown-wrapper {
-    text-align: center;
+  .plan-box.rebound .plan-badge {
+    background-color: rgba(249, 115, 22, 0.18);
+    color: #fb923c;
+  }
+
+  .plan-role {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  .tf-chain {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
     margin: auto 0;
   }
 
-  .countdown-label {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    margin-bottom: 4px;
-    letter-spacing: 0.05em;
+  .chain-slot {
+    background-color: #090d16;
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    padding: 5px 2px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
 
-  .countdown-value {
-    font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+  .slot-pos {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .slot-tf {
+    font-size: 0.85rem;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
     line-height: 1.1;
   }
 
-  .tf-card.urgent .countdown-value {
-    color: #f87171;
+  .slot-note {
+    font-size: 0.58rem;
+    color: var(--color-sec);
+    margin-top: 1px;
+    font-weight: 700;
   }
 
-  .card-footer {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .next-close {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .progress-track {
-    width: 100%;
-    height: 8px;
-    background-color: #090d16;
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    border-radius: 999px;
-    transition: width 0.25s linear;
-  }
-
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .app-container {
-      padding: 8px 10px;
-      gap: 8px;
+      padding: 6px 8px;
+      gap: 6px;
     }
 
     header {
-      padding: 8px 10px;
+      padding: 6px 8px;
       gap: 6px;
-      justify-content: center;
     }
 
-    .clock-group {
+    .title-clock-group {
       width: 100%;
       justify-content: space-between;
-      align-items: center;
     }
 
-    .current-time {
-      font-size: 1.35rem;
+    .app-title {
+      font-size: 0.85rem;
+    }
+
+    .jst-time {
+      font-size: 0.95rem;
     }
 
     .controls-group {
@@ -288,50 +352,89 @@
 
     .mode-tabs {
       flex: 1;
-      justify-content: space-between;
     }
 
     .mode-btn {
       flex: 1;
-      padding: 6px 6px;
-      font-size: 0.8rem;
-      text-align: center;
+      padding: 5px 4px;
+      font-size: 0.78rem;
     }
 
     .dst-btn {
-      padding: 6px 8px;
-      font-size: 0.75rem;
+      padding: 5px 7px;
+      font-size: 0.72rem;
     }
 
-    .cards-grid {
+    .matrix-grid {
       grid-template-columns: repeat(2, 1fr);
       grid-template-rows: repeat(2, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
 
-    .tf-card {
-      padding: 12px 10px;
-      border-radius: 10px;
+    .base-card {
+      padding: 7px 8px;
+      border-radius: 9px;
+      gap: 5px;
+    }
+
+    .card-top {
+      padding-bottom: 4px;
     }
 
     .tf-code {
-      font-size: 1.2rem;
+      font-size: 1.05rem;
     }
 
-    .tf-name {
-      font-size: 0.75rem;
+    .tf-sub {
+      font-size: 0.68rem;
     }
 
-    .countdown-value {
-      font-size: clamp(1.35rem, 6.2vw, 1.85rem);
+    .rem-text {
+      font-size: 0.78rem;
     }
 
-    .next-close {
-      font-size: 0.7rem;
+    .close-text {
+      display: none;
     }
 
-    .progress-track {
-      height: 6px;
+    .plans-wrapper {
+      gap: 5px;
+    }
+
+    .plan-box {
+      padding: 5px 6px;
+      border-radius: 6px;
+    }
+
+    .plan-badge {
+      font-size: 0.68rem;
+      padding: 1px 5px;
+    }
+
+    .plan-role {
+      display: none;
+    }
+
+    .tf-chain {
+      gap: 3px;
+    }
+
+    .chain-slot {
+      padding: 3px 1px;
+      border-radius: 4px;
+    }
+
+    .slot-pos {
+      font-size: 0.54rem;
+      margin-bottom: 1px;
+    }
+
+    .slot-tf {
+      font-size: 0.74rem;
+    }
+
+    .slot-note {
+      font-size: 0.52rem;
     }
   }
 </style>
@@ -339,12 +442,12 @@
 <body>
 <div class="app-container">
   <header>
-    <div class="clock-group">
-      <div>
-        <span class="jst-label">JST</span>
-        <span class="current-time" id="currentTime">--:--:--</span>
+    <div class="title-clock-group">
+      <div class="app-title">MTF 3Div Matrix Nav</div>
+      <div class="clock-box">
+        <span class="jst-tag">JST</span>
+        <span class="jst-time" id="currentTime">--:--:--</span>
       </div>
-      <div class="current-date" id="currentDate">----/--/-- (---)</div>
     </div>
 
     <div class="controls-group">
@@ -360,40 +463,70 @@
     </div>
   </header>
 
-  <div class="status-banner" id="marketBanner"></div>
-
-  <main class="cards-grid" id="cardsGrid"></main>
+  <main class="matrix-grid" id="matrixGrid"></main>
 </div>
 
 <script>
-  const MODES = {
-    swing: [
-      { id: 'MN1', name: '月足', color: 'var(--color-mn1)' },
-      { id: 'W1',  name: '週足', color: 'var(--color-w1)' },
-      { id: 'D1',  name: '日足', color: 'var(--color-d1)' },
-      { id: 'H4',  name: '4時間足', color: 'var(--color-h4)' }
-    ],
-    daytrade: [
-      { id: 'D1',  name: '日足', color: 'var(--color-d1)' },
-      { id: 'H4',  name: '4時間足', color: 'var(--color-h4)' },
-      { id: 'H1',  name: '1時間足', color: 'var(--color-h1)' },
-      { id: 'M30', name: '30分足', color: 'var(--color-m30)' }
-    ],
-    scalp: [
-      { id: 'H1',  name: '1時間足', color: 'var(--color-h1)' },
-      { id: 'M30', name: '30分足', color: 'var(--color-m30)' },
-      { id: 'M15', name: '15分足', color: 'var(--color-m15)' },
-      { id: 'M5',  name: '5分足', color: 'var(--color-m5)' }
-    ]
+  const TF_META = {
+    MN1: { name: '月足',    color: 'var(--color-mn1)' },
+    W1:  { name: '週足',    color: 'var(--color-w1)' },
+    D1:  { name: '日足',    color: 'var(--color-d1)' },
+    H4:  { name: '4時間足', color: 'var(--color-h4)' },
+    H1:  { name: '1時間足', color: 'var(--color-h1)' },
+    M30: { name: '30分足',  color: 'var(--color-m30)' },
+    M15: { name: '15分足',  color: 'var(--color-m15)' },
+    M5:  { name: '5分足',   color: 'var(--color-m5)' },
+    M1:  { name: '1分足',   color: 'var(--color-m1)' }
   };
 
-  let currentMode = localStorage.getItem('mtf_clock_mode') || 'daytrade';
+  // TargetChangeシート準拠の【流れ狙い】【反発狙い】4チャート構成
+  const SETUP_DATA = {
+    MN1: {
+      flow:    [ { tf: 'MN1' }, { tf: 'W1' },  { tf: 'D1' },  { tf: 'H1' } ],
+      rebound: [ { tf: 'MN1' }, { tf: 'D1' },  { tf: 'H4' },  { tf: 'M15' } ]
+    },
+    W1: {
+      flow:    [ { tf: 'W1' },  { tf: 'D1' },  { tf: 'H4' },  { tf: 'M15' } ],
+      rebound: [ { tf: 'W1' },  { tf: 'H4' },  { tf: 'H1' },  { tf: 'M5' } ]
+    },
+    D1: {
+      flow:    [ { tf: 'D1' },  { tf: 'H4' },  { tf: 'H1' },  { tf: 'M5' } ],
+      rebound: [ { tf: 'D1' },  { tf: 'H1' },  { tf: 'M15' }, { tf: 'M1' } ]
+    },
+    H4: {
+      flow:    [ { tf: 'H4' },  { tf: 'H1' },  { tf: 'M15' }, { tf: 'M1' } ],
+      rebound: [ { tf: 'H4' },  { tf: 'M15' }, { tf: 'M5' },  { tf: 'M1', note: '15s' } ]
+    },
+    H1: {
+      flow:    [ { tf: 'H1' },  { tf: 'M15' }, { tf: 'M5' },  { tf: 'M1', note: '15s' } ],
+      rebound: [ { tf: 'H1' },  { tf: 'M5' },  { tf: 'M1' },  { tf: 'M1', note: '5s' } ]
+    },
+    M30: {
+      flow:    [ { tf: 'M30' }, { tf: 'M15' }, { tf: 'M5' },  { tf: 'M1', note: '15s' } ],
+      rebound: [ { tf: 'M30' }, { tf: 'M5' },  { tf: 'M1' },  { tf: 'M1', note: '5s' } ]
+    },
+    M15: {
+      flow:    [ { tf: 'M15' }, { tf: 'M5' },  { tf: 'M1' },  { tf: 'M1', note: '5s' } ],
+      rebound: [ { tf: 'M15' }, { tf: 'M1' },  { tf: 'M1', note: '15s' }, { tf: 'M1', note: '1s' } ]
+    },
+    M5: {
+      flow:    [ { tf: 'M5' },  { tf: 'M1' },  { tf: 'M1', note: '15s' }, { tf: 'M1', note: '1s' } ],
+      rebound: [ { tf: 'M5' },  { tf: 'M1', note: '15s' }, { tf: 'M1', note: '5s' }, { tf: 'M1', note: '1s' } ]
+    }
+  };
+
+  const MODES = {
+    swing:    ['MN1', 'W1', 'D1', 'H4'],
+    daytrade: ['D1', 'H4', 'H1', 'M30'],
+    scalp:    ['H1', 'M30', 'M15', 'M5']
+  };
+
+  const SLOT_LABELS = ['①左上', '②上中', '③上右', '④下大'];
+
+  let currentMode = localStorage.getItem('mtf_matrix_mode') || 'daytrade';
   if (!MODES[currentMode]) currentMode = 'daytrade';
 
-  // 'auto' | 'summer' | 'winter'
-  let dstSetting = localStorage.getItem('mtf_clock_dst') || 'auto';
-
-  const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+  let dstSetting = localStorage.getItem('mtf_matrix_dst') || 'auto';
 
   function getJSTNow() {
     const now = new Date();
@@ -401,9 +534,7 @@
     return new Date(utcMs + 9 * 3600000);
   }
 
-  // 米国サマータイム自動判定（3月第2日曜 02:00 EST 〜 11月第1日曜 02:00 EDT）
   function isAutoUSDST(jstDate) {
-    // 米国東部時間(EST = UTC-5 = JST-14)基準で判定
     const estMs = jstDate.getTime() - 14 * 3600000;
     const est = new Date(estMs);
     const year = est.getFullYear();
@@ -425,7 +556,7 @@
       const firstSunday = 1 + ((7 - firstDay) % 7);
       if (day < firstSunday) return true;
       if (day > firstSunday) return false;
-      return hour < 1; // EDT 02:00 = EST 01:00
+      return hour < 1;
     }
   }
 
@@ -436,19 +567,10 @@
   }
 
   function getFirstTradingDayOfMonth(year, monthIndex, d1CloseHour) {
-    // 月初1日から最初の営業日（土日を除く）のd1CloseHour（前営業日日足確定＝当月スタート時刻）を算出
-    // FXの月足切り替わりは、その月の最初の取引日の開始時刻（＝前日日足の確定時刻）
     let d = new Date(year, monthIndex, 1, d1CloseHour, 0, 0, 0);
     const dow = d.getDay();
-    if (dow === 6) {
-      // 1日が土曜日の場合：週明け月曜の朝（d1CloseHour）が月足開始
-      d.setDate(3);
-    } else if (dow === 0) {
-      // 1日が日曜日の場合：翌月曜の朝（d1CloseHour）が月足開始
-      d.setDate(2);
-    } else if (dow === 1 && d.getHours() < d1CloseHour) {
-      // 月曜早朝はそのまま月曜朝
-    }
+    if (dow === 6) d.setDate(3);
+    else if (dow === 0) d.setDate(2);
     return d;
   }
 
@@ -470,29 +592,21 @@
       start = new Date(y, m, d, h, 0, 0, 0);
       end = new Date(start.getTime() + 3600000);
     } else if (tfId === 'H4') {
-      // d1CloseHour を基準に4時間区切り（冬: 7,11,15,19,23,3 / 夏: 6,10,14,18,22,2）
       const baseDay = new Date(y, m, d, d1CloseHour, 0, 0, 0);
-      if (jstNow < baseDay) {
-        baseDay.setDate(baseDay.getDate() - 1);
-      }
+      if (jstNow < baseDay) baseDay.setDate(baseDay.getDate() - 1);
       const elapsedHours = Math.floor((jstNow - baseDay) / 3600000);
       const blockIndex = Math.floor(elapsedHours / 4);
       start = new Date(baseDay.getTime() + blockIndex * 4 * 3600000);
       end = new Date(start.getTime() + 4 * 3600000);
     } else if (tfId === 'D1') {
       start = new Date(y, m, d, d1CloseHour, 0, 0, 0);
-      if (jstNow < start) {
-        start.setDate(start.getDate() - 1);
-      }
+      if (jstNow < start) start.setDate(start.getDate() - 1);
       end = new Date(start.getTime() + 24 * 3600000);
     } else if (tfId === 'W1') {
-      // 週足は土曜日の d1CloseHour に確定し、月曜日の d1CloseHour に開始（表示上は前週土曜確定〜今週土曜確定の1週間サイクル）
       const dow = jstNow.getDay();
       const daysSinceSat = (dow + 1) % 7;
       start = new Date(y, m, d - daysSinceSat, d1CloseHour, 0, 0, 0);
-      if (jstNow < start) {
-        start.setDate(start.getDate() - 7);
-      }
+      if (jstNow < start) start.setDate(start.getDate() - 7);
       end = new Date(start.getTime() + 7 * 24 * 3600000);
     } else if (tfId === 'MN1') {
       let curMonthStart = getFirstTradingDayOfMonth(y, m, d1CloseHour);
@@ -515,15 +629,10 @@
     const hours = Math.floor((totalSec % 86400) / 3600);
     const mins = Math.floor((totalSec % 3600) / 60);
     const secs = totalSec % 60;
-
     const pad = (n) => String(n).padStart(2, '0');
 
-    if (days > 0) {
-      return `${days}日 ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
-    }
-    if (tfId === 'M5' || tfId === 'M15' || tfId === 'M30') {
-      return `${pad(mins)}:${pad(secs)}`;
-    }
+    if (days > 0) return `${days}d ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    if (tfId === 'M5' || tfId === 'M15' || tfId === 'M30') return `${pad(mins)}:${pad(secs)}`;
     return `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
   }
 
@@ -533,56 +642,74 @@
     const dd = pad(dateObj.getDate());
     const hh = pad(dateObj.getHours());
     const min = pad(dateObj.getMinutes());
-    if (tfId === 'MN1' || tfId === 'W1' || tfId === 'D1') {
-      return `${mm}/${dd} ${hh}:${min}`;
-    }
+    if (tfId === 'MN1' || tfId === 'W1' || tfId === 'D1') return `${mm}/${dd} ${hh}:${min}`;
     return `${hh}:${min}`;
   }
 
-  function checkMarketClosed(jstNow, d1CloseHour) {
-    const dow = jstNow.getDay();
-    const h = jstNow.getHours();
-    // 土曜 d1CloseHour 以降 〜 月曜 d1CloseHour 未満はFX休場
-    if (dow === 6 && h >= d1CloseHour) return true;
-    if (dow === 0) return true;
-    if (dow === 1 && h < d1CloseHour) return true;
-    return false;
+  function renderSlot(slot, idx) {
+    const meta = TF_META[slot.tf];
+    const color = slot.note ? 'var(--color-sec)' : meta.color;
+    return `
+      <div class="chain-slot">
+        <span class="slot-pos">${SLOT_LABELS[idx]}</span>
+        <span class="slot-tf" style="color: ${color};">${slot.tf}</span>
+        ${slot.note ? `<span class="slot-note">(${slot.note})</span>` : ''}
+      </div>
+    `;
   }
 
-  function renderCards() {
-    const grid = document.getElementById('cardsGrid');
-    const items = MODES[currentMode];
-    grid.innerHTML = items.map(item => `
-      <section class="tf-card" id="card-${item.id}" style="border-top-color: ${item.color};">
-        <div class="card-header">
-          <span class="tf-code" style="color: ${item.color};">${item.id}</span>
-          <span class="tf-name">${item.name}</span>
-        </div>
-        <div class="countdown-wrapper">
-          <div class="countdown-label">確定まで</div>
-          <div class="countdown-value" id="rem-${item.id}">--:--:--</div>
-        </div>
-        <div class="card-footer">
-          <div class="next-close">
-            <span>次足確定</span>
-            <span id="close-${item.id}">--:--</span>
+  function renderMatrix() {
+    const grid = document.getElementById('matrixGrid');
+    const tfList = MODES[currentMode];
+
+    grid.innerHTML = tfList.map(tfId => {
+      const meta = TF_META[tfId];
+      const setup = SETUP_DATA[tfId];
+      return `
+        <section class="base-card" style="border-top-color: ${meta.color};">
+          <div class="card-top">
+            <div class="base-tf-title">
+              <span class="tf-code" style="color: ${meta.color};">${tfId}</span>
+              <span class="tf-sub">${meta.name}基準</span>
+            </div>
+            <div class="timer-pill">
+              <span class="rem-text" id="rem-${tfId}">--:--</span>
+              <span class="close-text" id="close-${tfId}">確定 --:--</span>
+            </div>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="prog-${item.id}" style="background-color: ${item.color};"></div>
+
+          <div class="plans-wrapper">
+            <div class="plan-box flow">
+              <div class="plan-header">
+                <span class="plan-badge">【流れ狙い】</span>
+                <span class="plan-role">順張り・推進波</span>
+              </div>
+              <div class="tf-chain">
+                ${setup.flow.map((s, i) => renderSlot(s, i)).join('')}
+              </div>
+            </div>
+
+            <div class="plan-box rebound">
+              <div class="plan-header">
+                <span class="plan-badge">【反発狙い】</span>
+                <span class="plan-role">逆張り・転換点</span>
+              </div>
+              <div class="tf-chain">
+                ${setup.rebound.map((s, i) => renderSlot(s, i)).join('')}
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
-    `).join('');
+        </section>
+      `;
+    }).join('');
   }
 
-  function updateUI() {
+  function updateTimers() {
     const jstNow = getJSTNow();
     const pad = (n) => String(n).padStart(2, '0');
 
     document.getElementById('currentTime').textContent =
       `${pad(jstNow.getHours())}:${pad(jstNow.getMinutes())}:${pad(jstNow.getSeconds())}`;
-    document.getElementById('currentDate').textContent =
-      `${jstNow.getFullYear()}/${pad(jstNow.getMonth() + 1)}/${pad(jstNow.getDate())} (${WEEKDAYS[jstNow.getDay()]})`;
 
     const summer = isSummerTime(jstNow);
     const d1CloseHour = summer ? 6 : 7;
@@ -591,56 +718,39 @@
     const badgeMap = { auto: '自動', summer: '手動', winter: '手動' };
     document.getElementById('dstModeBadge').textContent = badgeMap[dstSetting];
 
-    const banner = document.getElementById('marketBanner');
-    if (checkMarketClosed(jstNow, d1CloseHour)) {
-      banner.style.display = 'block';
-      banner.textContent = `FX市場 休場中（月曜 ${d1CloseHour}:00 JST オープン）`;
-    } else {
-      banner.style.display = 'none';
-    }
-
-    const items = MODES[currentMode];
-    for (const item of items) {
-      const { start, end } = getTimeframeBounds(item.id, jstNow, d1CloseHour);
-      const totalMs = end - start;
+    const tfList = MODES[currentMode];
+    for (const tfId of tfList) {
+      const { end } = getTimeframeBounds(tfId, jstNow, d1CloseHour);
       const remMs = end - jstNow;
-      const pct = Math.min(100, Math.max(0, ((totalMs - remMs) / totalMs) * 100));
 
-      const remEl = document.getElementById(`rem-${item.id}`);
-      const closeEl = document.getElementById(`close-${item.id}`);
-      const progEl = document.getElementById(`prog-${item.id}`);
-      const cardEl = document.getElementById(`card-${item.id}`);
+      const remEl = document.getElementById(`rem-${tfId}`);
+      const closeEl = document.getElementById(`close-${tfId}`);
 
-      if (remEl && closeEl && progEl && cardEl) {
-        remEl.textContent = formatRemaining(remMs, item.id);
-        closeEl.textContent = `${formatCloseTime(end, item.id)} JST`;
-        progEl.style.width = `${pct.toFixed(2)}%`;
+      if (remEl && closeEl) {
+        remEl.textContent = `残 ${formatRemaining(remMs, tfId)}`;
+        closeEl.textContent = `確定 ${formatCloseTime(end, tfId)}`;
 
-        // 残り10分未満（5分足は1分未満）で強調表示
-        const urgentThreshold = (item.id === 'M5') ? 60000 : 600000;
+        const urgentThreshold = (tfId === 'M5') ? 60000 : 600000;
         if (remMs <= urgentThreshold && remMs > 0) {
-          cardEl.classList.add('urgent');
+          remEl.classList.add('urgent');
         } else {
-          cardEl.classList.remove('urgent');
+          remEl.classList.remove('urgent');
         }
       }
     }
   }
 
   document.querySelectorAll('.mode-btn').forEach(btn => {
-    if (btn.dataset.mode === currentMode) {
-      btn.classList.add('active');
-    } else {
-      btn.classList.remove('active');
-    }
+    if (btn.dataset.mode === currentMode) btn.classList.add('active');
+    else btn.classList.remove('active');
 
     btn.addEventListener('click', () => {
       currentMode = btn.dataset.mode;
-      localStorage.setItem('mtf_clock_mode', currentMode);
+      localStorage.setItem('mtf_matrix_mode', currentMode);
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      renderCards();
-      updateUI();
+      renderMatrix();
+      updateTimers();
     });
   });
 
@@ -648,13 +758,13 @@
     if (dstSetting === 'auto') dstSetting = 'summer';
     else if (dstSetting === 'summer') dstSetting = 'winter';
     else dstSetting = 'auto';
-    localStorage.setItem('mtf_clock_dst', dstSetting);
-    updateUI();
+    localStorage.setItem('mtf_matrix_dst', dstSetting);
+    updateTimers();
   });
 
-  renderCards();
-  updateUI();
-  setInterval(updateUI, 250);
+  renderMatrix();
+  updateTimers();
+  setInterval(updateTimers, 250);
 </script>
 </body>
 </html>
