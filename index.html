@@ -436,6 +436,11 @@
     color: #ffffff;
   }
 
+  .tc-sub-hint {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
   .tc-screens {
     display: flex;
     flex-wrap: wrap;
@@ -554,134 +559,247 @@
     gap: 8px;
   }
 
-  /* スマホ（iPhone）対応：1画面ノンスクロール */
+  /* =========================================================
+     iPhone / スマホ縦画面専用：縦カード配置で文字切れ・圧迫を完全解消
+     ========================================================= */
   @media (max-width: 900px) {
-    .app-container {
-      padding: 4px 6px;
-      gap: 4px;
+    html, body {
+      height: auto;
+      min-height: 100dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
+    .app-container {
+      height: auto;
+      min-height: 100dvh;
+      padding: 8px 10px 18px;
+      gap: 8px;
+    }
+
+    /* トップバー：2段構成でゆとりを確保 */
     .top-bar {
-      padding: 4px 8px;
-      gap: 4px;
+      padding: 8px 10px;
+      gap: 8px;
+    }
+
+    .brand-clock {
+      width: 100%;
+      justify-content: space-between;
     }
 
     .brand-title {
-      font-size: 0.8rem;
+      font-size: 0.9rem;
     }
 
     .clock-time {
-      font-size: 1rem;
+      font-size: 1.15rem;
     }
 
     .jst-status {
-      font-size: 0.64rem;
-      padding: 1px 5px;
+      font-size: 0.68rem;
+      padding: 2px 6px;
+    }
+
+    .mode-tabs {
+      width: 100%;
     }
 
     .mode-btn {
-      padding: 3px 8px;
-      font-size: 0.72rem;
+      flex: 1;
+      padding: 7px 6px;
+      font-size: 0.85rem;
+    }
+
+    .right-controls {
+      width: 100%;
+      justify-content: space-between;
     }
 
     .ctrl-btn {
-      padding: 3px 6px;
-      font-size: 0.68rem;
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      text-align: center;
     }
 
+    /* 高RR銘柄バー：折り返し許可で全銘柄くっきり表示 */
     .rr-bar {
-      padding: 3px 7px;
-      gap: 4px;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 8px 10px;
+      gap: 6px;
     }
 
-    .rr-label, .star-icon {
-      font-size: 0.68rem;
+    .rr-left {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .rr-pairs {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      gap: 5px;
     }
 
     .rr-chip {
-      font-size: 0.68rem;
-      padding: 0 5px;
+      font-size: 0.78rem;
+      padding: 2px 7px;
     }
 
     .rr-chip .adr-tag {
-      font-size: 0.58rem;
+      font-size: 0.66rem;
     }
 
     .rr-session {
-      display: none;
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+    }
+
+    /* テーブルをスマホでは見やすい縦カードリストに変換 */
+    .table-wrapper {
+      background: transparent;
+      border: none;
+      overflow: visible;
+    }
+
+    .mtf-table, .mtf-table tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: auto;
     }
 
     .mtf-table thead {
       display: none;
     }
 
-    .mtf-table, .mtf-table tbody {
+    .mtf-table tbody tr {
       display: flex;
       flex-direction: column;
-      height: 100%;
-    }
-
-    .mtf-table tbody tr {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 24% 38% 38%;
-      align-items: center;
-      padding: 2px 4px;
-      min-height: 0;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      gap: 8px;
     }
 
     .mtf-table td {
-      padding: 2px 4px;
+      width: 100% !important;
+      padding: 0;
+      overflow: visible;
     }
 
-    .col-hold, .col-phase {
-      display: none;
+    /* ① 時間軸・残り時間・確定時刻を1行横並びで大きく表示 */
+    .tf-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-left-width: 4px;
+      padding-left: 8px !important;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 6px !important;
     }
 
     .tf-code {
-      font-size: 0.92rem;
+      font-size: 1.15rem;
     }
 
     .tf-jp {
-      font-size: 0.62rem;
+      font-size: 0.78rem;
     }
 
     .tf-rem {
-      font-size: 0.8rem;
+      font-size: 1rem;
       margin-top: 0;
     }
 
     .tf-close {
-      display: none;
+      display: block;
+      font-size: 0.72rem;
     }
 
-    .aim-title {
+    /* ② ローソク足形成過程（3分割ゲージ）もスマホで復活表示 */
+    .col-phase {
+      display: block;
+    }
+
+    .phase-badge {
+      font-size: 0.76rem;
+    }
+
+    .seg-bar {
+      height: 8px;
+    }
+
+    .phase-desc {
       font-size: 0.72rem;
-      margin-bottom: 1px;
+      white-space: normal;
+    }
+
+    /* ③ 今の狙い・見るポイント（全文折り返し表示） */
+    .aim-title {
+      font-size: 0.85rem;
+      white-space: normal;
+      margin-bottom: 3px;
     }
 
     .aim-point {
-      font-size: 0.62rem;
-      -webkit-line-clamp: 2;
+      font-size: 0.76rem;
+      -webkit-line-clamp: unset;
+      line-height: 1.4;
+    }
+
+    /* ④ TargetChange 押すボタン＆4画面 */
+    .col-tc {
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 7px 8px !important;
     }
 
     .tc-top {
-      margin-bottom: 2px;
-      gap: 4px;
+      margin-bottom: 5px;
     }
 
     .tc-btn-pill {
-      font-size: 0.64rem;
-      padding: 1px 5px;
+      font-size: 0.76rem;
+      padding: 2px 8px;
     }
 
     .scr-tag {
-      font-size: 0.6rem;
-      padding: 0 3px;
+      font-size: 0.72rem;
+      padding: 2px 6px;
     }
 
+    /* ⑤ ホールド / 狙う幅も復活表示 */
+    .col-hold {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px dashed var(--border-color);
+      padding-top: 6px !important;
+    }
+
+    .hold-time {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .hold-pips {
+      font-size: 0.78rem;
+      margin-top: 0;
+    }
+
+    /* フッターガイドもスマホ最下部に表示 */
     .footer-guide {
-      display: none;
+      display: flex;
+      flex-direction: column;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      padding: 8px 10px;
     }
   }
 </style>
@@ -758,7 +876,6 @@
 </div>
 
 <script>
-  // 3モード構成（デイトレにM30を追加した4足構成）
   const MODES = {
     swing:    ['MN1', 'W1', 'D1', 'H4'],
     daytrade: ['D1', 'H4', 'H1', 'M30'],
@@ -959,12 +1076,10 @@
     return `${hh}:${min} 確定`;
   }
 
-  // ADRランキング上位銘柄（ETH 6.5% / BTC 4.0% / XAUUSD 2.7% / NAS100 1.49% / GBPNZD 1.0% / GBPJPY 0.92% / USDJPY 0.72%）を時間帯別に表示
   function getHighRRSession(jstNow) {
     const dow = jstNow.getDay();
     const h = jstNow.getHours();
 
-    // 土日（FX・指数・ゴールド休場中は24時間稼働の仮想通貨上位を表示）
     if ((dow === 6 && h >= 7) || dow === 0 || (dow === 1 && h < 6)) {
       return {
         session: '週末稼働（FX/指数休場・仮想通貨のみ）',
@@ -975,7 +1090,6 @@
       };
     }
 
-    // 東京時間（7:00〜15:00）
     if (h >= 7 && h < 15) {
       return {
         session: '東京時間（9:00〜15:00 アジア・仲値）',
@@ -986,9 +1100,7 @@
           { sym: 'JP225',  adr: 'アジア指数', sub: true }
         ]
       };
-    }
-    // 欧州・ロンドン時間（15:00〜21:00）
-    else if (h >= 15 && h < 21) {
+    } else if (h >= 15 && h < 21) {
       return {
         session: '欧州・ロンドン時間（16:00〜21:00 初動）',
         items: [
@@ -998,9 +1110,7 @@
           { sym: 'GBPJPY', adr: 'ADR 0.92%', sub: true }
         ]
       };
-    }
-    // NY時間（21:00〜翌2:00）：最大ボラティリティ
-    else if (h >= 21 || h < 2) {
+    } else if (h >= 21 || h < 2) {
       return {
         session: 'NY時間（21:30〜翌2:00 最大ボラ・高RR集中）',
         items: [
@@ -1010,9 +1120,7 @@
           { sym: 'ETHUSD', adr: 'ADR 6.50%', sub: true }
         ]
       };
-    }
-    // NY後半〜早朝ロールオーバー（2:00〜7:00）
-    else {
+    } else {
       return {
         session: 'NY引け〜早朝（2:00〜7:00 スプレッド注意）',
         items: [
@@ -1071,8 +1179,10 @@
               <span class="tf-code" style="color: ${info.color};">${tfId}</span>
               <span class="tf-jp">${info.jp}</span>
             </div>
-            <div class="tf-rem" id="rem-${tfId}">--:--</div>
-            <div class="tf-close" id="close-${tfId}">--:-- 確定</div>
+            <div style="text-align: right;">
+              <div class="tf-rem" id="rem-${tfId}">--:--</div>
+              <div class="tf-close" id="close-${tfId}">--:-- 確定</div>
+            </div>
           </td>
 
           <td class="col-phase">
@@ -1192,7 +1302,7 @@
         tcEl.innerHTML = `
           <div class="tc-top">
             <span class="tc-btn-pill ${btnCls}">[${rec.btn}] ボタン</span>
-            <span style="font-size:0.68rem; color:var(--text-muted);">左上 ${tfId} 基準</span>
+            <span class="tc-sub-hint">左上 ${tfId} 基準</span>
           </div>
           <div class="tc-screens">${screensHtml}</div>
         `;
