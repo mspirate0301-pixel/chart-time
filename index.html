@@ -36,7 +36,7 @@
     display: flex;
     flex-direction: column;
     padding: 8px 12px;
-    gap: 8px;
+    gap: 6px;
     background-color: #0b0f19;
   }
 
@@ -55,6 +55,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
   }
   .clock {
     font-size: 1.4rem;
@@ -62,6 +63,7 @@
     font-variant-numeric: tabular-nums;
     color: var(--accent);
     letter-spacing: 0.04em;
+    flex-shrink: 0;
   }
   .session {
     font-size: 0.78rem;
@@ -70,12 +72,16 @@
     background: #1e293b;
     border: 1px solid var(--border);
     color: #cbd5e1;
+    white-space: nowrap;
   }
   .sync-alert {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .sync-good { background: rgba(16,185,129,0.16); color: var(--p1); border: 1px solid rgba(16,185,129,0.45); }
   .sync-warn { background: rgba(245,158,11,0.16); color: var(--p2); border: 1px solid rgba(245,158,11,0.45); }
@@ -84,6 +90,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
   }
   .dst-badge {
     background: rgba(56, 189, 248, 0.12);
@@ -123,6 +130,59 @@
     font-size: 0.75rem;
   }
 
+  /* 時間帯別おすすめ商品バー（PC・スマホ共通） */
+  .rec-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #101829;
+    border: 1px solid #263552;
+    border-radius: 7px;
+    padding: 5px 12px;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .rec-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .rec-title {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .rec-tags {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .rec-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .tag-gold { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); }
+  .tag-idx  { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
+  .tag-fx   { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }
+  .tag-cryp { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.5); }
+  .tag-warn { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.5); }
+
+  .rec-reason {
+    font-size: 0.73rem;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .matrix-box {
     flex: 1 1 auto;
     background: var(--card);
@@ -140,7 +200,7 @@
     table-layout: fixed;
   }
   thead {
-    height: 30px;
+    height: 28px;
     background: #182238;
   }
   th {
@@ -152,7 +212,7 @@
     border-bottom: 1px solid var(--border);
   }
   tbody {
-    height: calc(100% - 30px);
+    height: calc(100% - 28px);
   }
   tr.tf-row {
     height: 16.666%;
@@ -165,7 +225,7 @@
     background: rgba(56, 189, 248, 0.07);
   }
   td {
-    padding: 4px 10px;
+    padding: 3px 10px;
     vertical-align: middle;
   }
 
@@ -176,7 +236,7 @@
   .col-hold { width: 16%; }
 
   .tf-name {
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 800;
     display: flex;
     align-items: center;
@@ -191,7 +251,7 @@
     flex-shrink: 0;
   }
   .tf-rem {
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
     margin-top: 2px;
@@ -204,7 +264,7 @@
     margin-bottom: 3px;
   }
   .seg {
-    height: 22px;
+    height: 21px;
     background: #0b0f19;
     border: 1px solid #26334d;
     border-radius: 4px;
@@ -234,7 +294,7 @@
   .div3-meta {
     display: flex;
     justify-content: space-between;
-    font-size: 0.69rem;
+    font-size: 0.68rem;
     color: var(--muted);
   }
 
@@ -243,7 +303,7 @@
     padding: 2px 8px;
     border-radius: 4px;
     font-weight: 800;
-    font-size: 0.77rem;
+    font-size: 0.76rem;
     margin-bottom: 2px;
   }
   .b-p1 { background: rgba(16, 185, 129, 0.16); color: var(--p1); border: 1px solid rgba(16, 185, 129, 0.45); }
@@ -251,7 +311,7 @@
   .b-p3 { background: rgba(244, 63, 94, 0.16); color: var(--p3); border: 1px solid rgba(244, 63, 94, 0.45); }
 
   .strat-note {
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     color: #cbd5e1;
     line-height: 1.25;
     white-space: nowrap;
@@ -268,9 +328,9 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     font-weight: 800;
-    padding: 2px 7px;
+    padding: 1px 7px;
     border-radius: 4px;
     width: fit-content;
   }
@@ -294,14 +354,14 @@
     border: 1px solid #222e46;
     border-radius: 3px;
     padding: 1px 4px;
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     text-align: center;
   }
-  .mtf-cell span { color: var(--muted); font-size: 0.62rem; display: block; }
+  .mtf-cell span { color: var(--muted); font-size: 0.6rem; display: block; }
   .mtf-cell strong { color: var(--accent); font-weight: 700; }
 
   .hold-main {
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     font-weight: 700;
     color: #f8fafc;
     white-space: nowrap;
@@ -309,7 +369,7 @@
     text-overflow: ellipsis;
   }
   .hold-sub {
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     color: var(--muted);
     margin-top: 2px;
     white-space: nowrap;
@@ -322,7 +382,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     color: var(--muted);
     padding: 0 4px;
     flex-wrap: wrap;
@@ -340,7 +400,7 @@
     border: 1px solid var(--border);
     padding: 2px 8px;
     border-radius: 4px;
-    font-size: 0.71rem;
+    font-size: 0.7rem;
   }
   .tc-shortcut-memo strong {
     color: var(--accent);
@@ -367,8 +427,8 @@
     .app {
       background-color: #0b0f19 !important;
       height: 100dvh;
-      padding: 6px 8px;
-      gap: 4px;
+      padding: 5px 7px;
+      gap: 3px;
     }
 
     .topbar {
@@ -381,12 +441,12 @@
       gap: 6px;
     }
     .clock {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
     }
     .session {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       padding: 1px 5px;
-      max-width: 76px;
+      max-width: 72px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -399,30 +459,58 @@
     }
     .dst-badge {
       padding: 2px 6px;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
     }
     .controls button {
       padding: 3px 6px;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
     }
     .sim-label {
       display: none;
     }
     input[type="time"] {
       font-size: 16px;
-      transform: scale(0.76);
+      transform: scale(0.75);
       transform-origin: right center;
-      width: 76px;
+      width: 75px;
       padding: 1px 3px;
-      margin-left: -14px;
+      margin-left: -15px;
+    }
+
+    /* スマホ用：おすすめ商品バー（1行コンパクト） */
+    .rec-bar {
+      padding: 3px 7px;
+      border-radius: 5px;
+      gap: 4px;
+    }
+    .rec-left {
+      flex-wrap: nowrap;
+      gap: 5px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .rec-title {
+      font-size: 0.66rem;
+    }
+    .rec-tags {
+      flex-wrap: nowrap;
+      gap: 3px;
+      overflow: hidden;
+    }
+    .rec-tag {
+      font-size: 0.63rem;
+      padding: 1px 5px;
+    }
+    .rec-reason {
+      display: none;
     }
 
     .mobile-sync-bar {
       display: block;
       flex: 0 0 auto;
-      font-size: 0.69rem;
+      font-size: 0.67rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 5px;
       text-align: center;
       white-space: nowrap;
@@ -440,7 +528,7 @@
       flex-direction: column;
       flex: 1 1 auto;
       min-height: 0;
-      gap: 4px;
+      gap: 3px;
     }
 
     .m-card {
@@ -448,8 +536,8 @@
       min-height: 0;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 4px 8px;
+      border-radius: 6px;
+      padding: 3px 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-evenly;
@@ -473,7 +561,7 @@
       min-width: 0;
     }
     .m-tf {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -485,13 +573,13 @@
       height: 6px;
     }
     .m-rem {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
     .m-card .badge {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       padding: 1px 6px;
       margin-bottom: 0;
       flex-shrink: 0;
@@ -502,8 +590,8 @@
       gap: 2px;
     }
     .m-card .seg {
-      height: 15px;
-      font-size: 0.61rem;
+      height: 14px;
+      font-size: 0.6rem;
       border-radius: 3px;
     }
 
@@ -511,7 +599,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       gap: 6px;
       white-space: nowrap;
       overflow: hidden;
@@ -547,7 +635,7 @@
       border-radius: 12px;
       padding: 16px;
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -589,7 +677,7 @@
     .modal-hold {
       font-size: 0.8rem;
       color: #cbd5e1;
-      line-height: 1.4;
+      line-height: 1.45;
       background: rgba(11,15,25,0.6);
       padding: 8px;
       border-radius: 6px;
@@ -624,6 +712,15 @@
     </div>
   </div>
 
+  <!-- 時間帯別おすすめ商品バー（タップで根拠・注意点モーダル表示） -->
+  <div class="rec-bar" onclick="openRecModal()">
+    <div class="rec-left">
+      <span class="rec-title">★今の高RR銘柄:</span>
+      <div class="rec-tags" id="rec-tags"></div>
+    </div>
+    <div class="rec-reason" id="rec-reason">--</div>
+  </div>
+
   <div class="mobile-sync-bar sync-good" id="mobile-sync-status">判定中...</div>
 
   <div class="matrix-box">
@@ -655,10 +752,11 @@
   </div>
 </div>
 
+<!-- 詳細モーダル（時間軸タップ・おすすめ銘柄タップ共用） -->
 <div class="modal-backdrop" id="modal" onclick="closeModal()">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-title" id="m-title">--</div>
-    <div><span class="badge" id="m-badge">--</span></div>
+    <div id="m-badge-wrap"><span class="badge" id="m-badge">--</span></div>
     <div class="modal-tc-box" id="m-tc-guide">--</div>
     <div class="modal-note" id="m-note">--</div>
     <div class="modal-mtf-grid" id="m-mtf"></div>
@@ -670,6 +768,7 @@
 <script>
   let simMin = null;
   let latestRows = [];
+  let latestRec = null;
 
   const MTF_MAP = {
     D1:  { flow: ["D1", "H4", "H1", "M5"],    bounce: ["D1", "H1", "M15", "M1"] },
@@ -702,23 +801,153 @@
     return jst;
   }
 
-  // 米国サマータイム（US DST）自動判定関数（ニューヨーク時間基準・MT5サーバー時間連動）
-  // 3月第2日曜 02:00 EST (日本時間 16:00) 〜 11月第1日曜 02:00 EDT (日本時間 15:00)
   function isUSDSTAuto(jstDate) {
     const year = jstDate.getFullYear();
-    // 3月第2日曜を計算（3月1日の曜日から算出）
-    const mar1Dow = new Date(year, 2, 1).getDay(); // 0=日曜
+    const mar1Dow = new Date(year, 2, 1).getDay();
     const secondSunMar = 1 + ((7 - mar1Dow) % 7) + 7;
-    // 米国東部標準時(EST = UTC-5) 3月第2日曜 02:00 = 日本時間(JST = UTC+9) 同日 16:00
     const dstStartJST = new Date(year, 2, secondSunMar, 16, 0, 0);
 
-    // 11月第1日曜を計算（11月1日の曜日から算出）
     const nov1Dow = new Date(year, 10, 1).getDay();
     const firstSunNov = 1 + ((7 - nov1Dow) % 7);
-    // 米国東部夏時間(EDT = UTC-4) 11月第1日曜 02:00 = 日本時間(JST = UTC+9) 同日 15:00
     const dstEndJST = new Date(year, 10, firstSunNov, 15, 0, 0);
 
     return jstDate >= dstStartJST && jstDate < dstEndJST;
+  }
+
+  // 時間帯・曜日別の高RRおすすめ商品ロジック
+  function getRecommendedAssets(jstDate, isSummer) {
+    const dow = jstDate.getDay(); // 0=日, 6=土
+    const h = jstDate.getHours();
+    const m = jstDate.getMinutes();
+    const minOfDay = h * 60 + m;
+    const d1CloseMin = (isSummer ? 6 : 7) * 60;
+
+    // 土日（仮想通貨のみ稼働）
+    const isWeekend = (dow === 0) || (dow === 6 && minOfDay >= d1CloseMin + 30) || (dow === 1 && minOfDay < d1CloseMin - 60);
+    if (isWeekend) {
+      return {
+        period: "土日（為替・指数休場）",
+        tags: [
+          { name: "BTCUSD (仮想通貨)", cls: "tag-cryp" },
+          { name: "ETHUSD", cls: "tag-cryp" }
+        ],
+        shortReason: "土日稼働の仮想通貨（M15〜H1基準の高安切り上げ・下げ）",
+        detailTitle: "土日：仮想通貨（BTCUSD・ETHUSD）特化",
+        detailBadge: "週末モード（スプレッド考慮しM15〜H1推奨）",
+        detailBadgeCls: "b-p1",
+        detailPoints: "・為替・貴金属・株価指数は休場のため、24時間365日動くBTCUSDがメインになります。<br>・週末は平日よりスプレッドがやや広めなため、5分足以下よりも<strong>15分足〜1時間足基準</strong>で高安切り上げ・切り下げの推進波を狙うと高RRが安定します。",
+        detailWatchOut: "・日曜深夜〜月曜早朝（6:00〜7:00）は窓開けや急変動が起きやすいため注意。"
+      };
+    }
+
+    // 1. ロールオーバー・早朝スプレッド拡大帯（5:50〜8:00）
+    if (minOfDay >= 350 && minOfDay < 480) {
+      return {
+        period: "早朝・日足切替前後（05:50〜08:00）",
+        tags: [
+          { name: "⚠ スプレッド拡大注意", cls: "tag-warn" },
+          { name: "BTCUSD", cls: "tag-cryp" },
+          { name: "USDJPY (8時以降)", cls: "tag-fx" }
+        ],
+        shortReason: "日足確定前後はスプレッド拡大。確定後の方向確認優先",
+        detailTitle: "早朝・日足切替前後（05:50〜08:00）",
+        detailBadge: "スプレッド拡大警戒・監視絞り込み",
+        detailBadgeCls: "b-p3",
+        detailPoints: "・D1確定前後（夏6:00 / 冬7:00）は全銘柄でスプレッドが大きく拡大し、1時間以下のタイトな損切りが刈られやすい時間帯です。<br>・7:30〜8:00以降にスプレッドが通常値へ戻ってから、前日高安やD1確定方向を確認します。",
+        detailWatchOut: "・GOLDやマイナー通貨の成行エントリーはスプレッド負けしやすいため回避推奨。"
+      };
+    }
+
+    // 2. 東京午前・仲値〜アジア時間（08:00〜12:00）
+    if (minOfDay >= 480 && minOfDay < 720) {
+      return {
+        period: "東京午前・仲値（08:00〜12:00）",
+        tags: [
+          { name: "JP225 (日経)", cls: "tag-idx" },
+          { name: "USDJPY", cls: "tag-fx" },
+          { name: "AUDJPY", cls: "tag-fx" },
+          { name: "GOLD (節目反発)", cls: "tag-gold" }
+        ],
+        shortReason: "東京株式オープン(9時)と仲値(9:55)のJP225・円絡み",
+        detailTitle: "東京午前・仲値（08:00〜12:00）の高RR銘柄",
+        detailBadge: "アジア主導（JP225・クロス円・GOLD節目反発）",
+        detailBadgeCls: "b-p1",
+        detailPoints: "・<strong>JP225（日経225）</strong>：9:00の東証オープン前後から出来高が急増し、午前中のトレンドが出やすいです。<br>・<strong>USDJPY / AUDJPY</strong>：9:55の仲値に向けた実需フロー（高安切り上げ・下げ）が機能しやすい時間帯です。<br>・<strong>GOLD</strong>：東京午前はレンジになりやすく、前日高安やH4節目での【反発】狙いが有効です。",
+        detailWatchOut: "・欧州勢参入前のため、ブレイクが伸び切らずダマシになるケースに注意。"
+      };
+    }
+
+    // 3. 東京昼休み〜欧州参入前（12:00〜15:30）
+    if (minOfDay >= 720 && minOfDay < 930) {
+      return {
+        period: "東京午後・欧州待ち（12:00〜15:30）",
+        tags: [
+          { name: "GOLD (流動性あり)", cls: "tag-gold" },
+          { name: "BTCUSD", cls: "tag-cryp" },
+          { name: "JP225 (後場12:30)", cls: "tag-idx" }
+        ],
+        shortReason: "為替は停滞しやすい。値幅の出るGOLD・BTCUSD優先",
+        detailTitle: "東京午後・欧州待ち（12:00〜15:30）の高RR銘柄",
+        detailBadge: "為替停滞期（GOLD・仮想通貨・JP225後場）",
+        detailBadgeCls: "b-p2",
+        detailPoints: "・為替（EURUSD・USDJPY等）は15時台の欧州勢参入まで値幅が極端に狭くなり、スプレッド負けしやすい時間帯です。<br>・<strong>GOLD / BTCUSD</strong>：アジア午後でも一定のボラティリティが維持されるため、1時間以下でもRRを確保しやすいです。<br>・<strong>JP225</strong>：12:30の後場開始〜15:00引け前に動きが出ます。",
+        detailWatchOut: "・15:00〜15:30の欧州フランクフルト勢参入直前は、それまでの小動きを否定する急反転が起きやすいです。"
+      };
+    }
+
+    // 4. 欧州・ロンドン初動（15:30〜21:00）
+    if (minOfDay >= 930 && minOfDay < 1260) {
+      return {
+        period: "欧州・ロンドン時間（15:30〜21:00）",
+        tags: [
+          { name: "GOLD", cls: "tag-gold" },
+          { name: "GER40 (DAX)", cls: "tag-idx" },
+          { name: "GBPJPY / GBPUSD", cls: "tag-fx" },
+          { name: "EURUSD", cls: "tag-fx" }
+        ],
+        shortReason: "欧州勢参入で高安更新の推進波が出やすいゴールデンタイム",
+        detailTitle: "欧州・ロンドン時間（15:30〜21:00）の高RR銘柄",
+        detailBadge: "欧州トレンド初動（GOLD・GER40・ポンド・ユーロ）",
+        detailBadgeCls: "b-p1",
+        detailPoints: "・<strong>GOLD</strong>：16:00〜17:00のロンドン勢参入からボラティリティが一段階跳ね上がり、スプレッド比のRRが極めて高くなります。<br>・<strong>GER40 (DAX)</strong>：欧州株オープン（夏16:00 / 冬17:00）から一方向のトレンドが出やすい株価指数です。<br>・<strong>GBPJPY / GBPUSD / EURUSD</strong>：東京時間のレンジをブレイクしてローソク足の高安切り上げ・切り下げが連続しやすい主役通貨です。",
+        detailWatchOut: "・16:00・17:00の正時またぎは一度逆方向に振ってから本命方向へ走る（フェイク）動きに注意。"
+      };
+    }
+
+    // 5. NY時間・米国株オープン（21:00〜翌01:30）
+    if (minOfDay >= 1260 || minOfDay < 90) {
+      return {
+        period: "NY時間・米国株（21:00〜翌01:30）",
+        tags: [
+          { name: "US100 (NASDAQ)", cls: "tag-idx" },
+          { name: "GOLD", cls: "tag-gold" },
+          { name: "BTCUSD", cls: "tag-cryp" },
+          { name: "GBPUSD / EURUSD", cls: "tag-fx" }
+        ],
+        shortReason: "1日最大のボラティリティ！US100・GOLD・BTCで超高RR",
+        detailTitle: "NY時間・米国株（21:00〜翌01:30）の高RR銘柄",
+        detailBadge: "1日最大ボラ（US100・GOLD・BTCUSD・ドルストレート）",
+        detailBadgeCls: "b-p1",
+        detailPoints: "・<strong>US100 (NASDAQ100)</strong>：米国株オープン（夏22:30 / 冬23:30）から爆発的な推進波が発生し、15分〜1時間足でRR 1:4〜1:6以上が日常的に出ます。<br>・<strong>GOLD</strong>：NY指標（21:30 / 22:30 / 23:00）やロンドンフィックス（夏0:00 / 冬1:00）に向けて大きく動きます。<br>・<strong>BTCUSD / GBPUSD</strong>：米株・ドルインデックスに連動して素直なトレンドが出やすい時間帯です。",
+        detailWatchOut: "・米指標発表（21:30 / 22:30 / 23:00）の瞬間と、米国株オープン直後5分間は上下に激しくヒゲを振るため確定・落ち着き待ち推奨。"
+      };
+    }
+
+    // 6. NY後半〜引け（01:30〜05:50）
+    return {
+      period: "NY後半〜引け（01:30〜05:50）",
+      tags: [
+        { name: "US100 (引け前)", cls: "tag-idx" },
+        { name: "GOLD", cls: "tag-gold" },
+        { name: "BTCUSD", cls: "tag-cryp" }
+      ],
+      shortReason: "為替は流動性低下。米国株引け(夏5時/冬6時)前のUS100・GOLD",
+      detailTitle: "NY後半〜引け（01:30〜05:50）の高RR銘柄",
+      detailBadge: "NY終盤（為替停滞・US100引け前・GOLD・BTC）",
+      detailBadgeCls: "b-p2",
+      detailPoints: "・ロンドン市場クローズ（夏1:00 / 冬2:00）以降は為替の出来高が減り、横ばいになりやすいです。<br>・<strong>US100 / GOLD / BTCUSD</strong>：米国株の引け（夏5:00 / 冬6:00）に向けた手仕舞いやトレンド継続の動きがあり、スプレッド以上の値幅が残っています。",
+      detailWatchOut: "・朝5:50以降はロールオーバーでスプレッドが急拡大するため、それまでにポジション整理推奨。"
+    };
   }
 
   function getSessionLabel(h) {
@@ -776,7 +1005,7 @@
       badgeClass = "b-p1";
       stratTitle = "【流れ】順張り・初動継続";
       stratShort = "【流れ】順張り初動";
-      stratNote = "前足確定方向へ素直に追随。最初の押し戻りから再加速に乗る";
+      stratNote = "前足確定方向へ高安切り上げ・下げ追随。最初の押し戻り起点から乗る";
       tcBtnLabel = `左上[${key}] ＋ [流れ] ボタン`;
       tcBtnShort = `左上${key}→[流れ]`;
       tcBtnClass = "tc-flow";
@@ -801,7 +1030,7 @@
       badgeClass = "b-p3";
       stratTitle = "【反発】確定攻防・節目ヒゲ";
       stratShort = "【反発】確定・ヒゲ";
-      stratNote = "節目到達後のヒゲ戻し反発をピンポイント狙い。実体抜けなら次足で【流れ】へ";
+      stratNote = "高安更新停止・節目ヒゲ戻し反発をピンポイント狙い。実体抜けなら次足【流れ】";
       tcBtnLabel = `左上[${key}] ＋ [反発] ボタン`;
       tcBtnShort = `左上${key}→[反発]`;
       tcBtnClass = "tc-bounce";
@@ -828,7 +1057,7 @@
     if (h4 === 2 && h1 === 2) {
       return {
         cls: "sync-warn",
-        text: "⚠ H4・H1が中盤：押し戻り待ち or 不自然逆行(イレギュラー)発生中か確認（迷い相場は喧嘩注意）",
+        text: "⚠ H4・H1が中盤：押し戻り待ち or 不自然逆行(イレギュラー)確認",
         short: "⚠ H4・H1中盤：押し戻り待ち or イレギュラー逆行確認"
       };
     }
@@ -842,7 +1071,7 @@
     if (h4 === 3 || h1 === 3) {
       return {
         cls: "sync-good",
-        text: "★ 節目注目：上位足が終盤(確定直前) → 【反発】ヒゲ戻し or 次足【流れ】監視",
+        text: "★ 節目注目：上位足が終盤(確定直前) → 【反発】ヒゲ戻し or 次足【流れ】",
         short: "★ 節目注目：上位足確定直前(【反発】or次足【流れ】)"
       };
     }
@@ -857,11 +1086,13 @@
     const r = latestRows[idx];
     if (!r) return;
     document.getElementById("m-title").textContent = `${r.label} (${r.key}) ｜ 確定 ${r.closeTimeStr}（${formatRem(r.remSec)}）`;
+    document.getElementById("m-badge-wrap").style.display = "block";
     const badge = document.getElementById("m-badge");
     badge.className = `badge ${r.badgeClass}`;
     badge.textContent = r.stratTitle;
     document.getElementById("m-tc-guide").innerHTML = `<div style="color:var(--accent); font-weight:800; margin-bottom:3px;">【MT5 TargetChange 操作手順】</div>${r.tcGuideFull}`;
     document.getElementById("m-note").textContent = r.stratNote;
+    document.getElementById("m-mtf").style.display = "grid";
     document.getElementById("m-mtf").innerHTML = `
       <div class="modal-mtf-box"><span>① 左上</span><strong>${r.mtfSet[0]}</strong></div>
       <div class="modal-mtf-box"><span>② 中央</span><strong>${r.mtfSet[1]}</strong></div>
@@ -869,6 +1100,20 @@
       <div class="modal-mtf-box"><span>④ 下段</span><strong>${r.mtfSet[3]}</strong></div>
     `;
     document.getElementById("m-hold").innerHTML = `<strong>保有目安:</strong> ${r.holdText}<br><strong>狙う値幅:</strong> ${r.widthText}`;
+    document.getElementById("modal").classList.add("open");
+  }
+
+  function openRecModal() {
+    if (!latestRec) return;
+    document.getElementById("m-title").textContent = `★ ${latestRec.detailTitle}`;
+    document.getElementById("m-badge-wrap").style.display = "block";
+    const badge = document.getElementById("m-badge");
+    badge.className = `badge ${latestRec.detailBadgeCls}`;
+    badge.textContent = latestRec.detailBadge;
+    document.getElementById("m-tc-guide").innerHTML = `<div style="color:var(--accent); font-weight:800; margin-bottom:4px;">【この時間帯で高RRが狙いやすい理由】</div>${latestRec.detailPoints}`;
+    document.getElementById("m-note").textContent = "※ 1時間以下の短期足では「直近1時間の値幅がスプレッドの15〜20倍以上あるか」を確認してエントリーします。";
+    document.getElementById("m-mtf").style.display = "none";
+    document.getElementById("m-hold").innerHTML = `<strong>注意点・回避ポイント:</strong><br>${latestRec.detailWatchOut}`;
     document.getElementById("modal").classList.add("open");
   }
 
@@ -890,6 +1135,13 @@
     document.getElementById("dst-status").textContent = isMobile
       ? (isSummer ? "自動:夏(6時)" : "自動:冬(7時)")
       : (isSummer ? "自動:夏時間 (D1=6時)" : "自動:冬時間 (D1=7時)");
+
+    // 時間帯別おすすめ商品の更新
+    latestRec = getRecommendedAssets(now, isSummer);
+    document.getElementById("rec-tags").innerHTML = latestRec.tags
+      .map(t => `<span class="rec-tag ${t.cls}">${t.name}</span>`)
+      .join("");
+    document.getElementById("rec-reason").textContent = `${latestRec.shortReason}（クリックで詳細）`;
 
     const d1StartHour = isSummer ? 6 : 7;
     const secDay = h * 3600 + m * 60 + s;
