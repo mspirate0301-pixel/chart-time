@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f19">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>MTF 3分割ローソク足・1画面マトリクス</title>
 <style>
   :root {
@@ -27,6 +28,7 @@
     height: 100vh;
     width: 100vw;
     overflow: hidden;
+    background-color: #0b0f19;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
@@ -37,6 +39,7 @@
     flex-direction: column;
     padding: 8px 12px;
     gap: 8px;
+    background-color: #0b0f19;
   }
 
   /* トップバー */
@@ -359,15 +362,21 @@
      PC側には一切影響しない
      ========================================================= */
   @media (max-width: 768px) {
-    html, body {
+    html {
+      background-color: #0b0f19 !important;
+      height: 100%;
+    }
+    body {
+      background-color: #0b0f19 !important;
       height: 100dvh;
       width: 100vw;
       overflow: hidden;
       -webkit-text-size-adjust: 100%;
     }
     .app {
+      background-color: #0b0f19 !important;
       height: 100dvh;
-      padding: calc(4px + env(safe-area-inset-top)) 8px calc(4px + env(safe-area-inset-bottom)) 8px;
+      padding: calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom)) 8px;
       gap: 4px;
     }
 
@@ -376,6 +385,7 @@
       padding: 4px 8px;
       gap: 4px;
       border-radius: 6px;
+      background-color: #131b2e;
     }
     .clock-wrap {
       gap: 6px;
