@@ -172,11 +172,13 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+    flex: 1;
   }
 
   .star-icon {
     color: var(--accent-gold);
     font-size: 0.95rem;
+    flex-shrink: 0;
   }
 
   .rr-label {
@@ -184,25 +186,59 @@
     font-weight: 700;
     color: var(--text-muted);
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .rr-pairs {
-    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rr-pairs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rr-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background-color: rgba(11, 15, 25, 0.85);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 5px;
+    padding: 1px 7px;
+    font-size: 0.8rem;
     font-weight: 800;
     color: var(--accent-gold);
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+
+  .rr-chip .adr-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #38bdf8;
+    background-color: rgba(56, 189, 248, 0.15);
+    padding: 0 4px;
+    border-radius: 3px;
+  }
+
+  .rr-chip.sub {
+    border-color: #334155;
+    color: #e2e8f0;
+    font-weight: 700;
   }
 
   .rr-session {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: var(--accent-cyan);
-    background-color: rgba(11, 15, 25, 0.7);
-    padding: 2px 8px;
+    background-color: rgba(11, 15, 25, 0.75);
+    padding: 2px 9px;
     border-radius: 999px;
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* メインテーブルエリア */
@@ -554,20 +590,25 @@
     }
 
     .rr-bar {
-      padding: 3px 8px;
+      padding: 3px 7px;
+      gap: 4px;
     }
 
     .rr-label, .star-icon {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
     }
 
-    .rr-pairs {
-      font-size: 0.76rem;
+    .rr-chip {
+      font-size: 0.68rem;
+      padding: 0 5px;
+    }
+
+    .rr-chip .adr-tag {
+      font-size: 0.58rem;
     }
 
     .rr-session {
-      font-size: 0.65rem;
-      padding: 1px 6px;
+      display: none;
     }
 
     .mtf-table thead {
@@ -593,11 +634,7 @@
       padding: 2px 4px;
     }
 
-    .col-hold {
-      display: none;
-    }
-
-    .col-phase {
+    .col-hold, .col-phase {
       display: none;
     }
 
@@ -676,7 +713,7 @@
     <div class="rr-left">
       <span class="star-icon">★</span>
       <span class="rr-label">今の高RR銘柄:</span>
-      <span class="rr-pairs" id="rrPairs">--</span>
+      <div class="rr-pairs" id="rrPairs"></div>
     </div>
     <div class="rr-session" id="rrSession">判定中...</div>
   </div>
@@ -798,10 +835,8 @@
   let currentMode = localStorage.getItem('mtf_v1_mode') || 'daytrade';
   if (!MODES[currentMode]) currentMode = 'daytrade';
 
-  // 'auto' | 'summer' | 'winter'
   let dstSetting = localStorage.getItem('mtf_v1_dst') || 'auto';
 
-  // テスト時刻用（null の場合はリアルタイム現在時刻）
   let testBaseDate = null;
   let testRealStartMs = null;
 
@@ -924,42 +959,71 @@
     return `${hh}:${min} 確定`;
   }
 
-  // 時間帯別の高RR銘柄判定（JST基準）
+  // ADRランキング上位銘柄（ETH 6.5% / BTC 4.0% / XAUUSD 2.7% / NAS100 1.49% / GBPNZD 1.0% / GBPJPY 0.92% / USDJPY 0.72%）を時間帯別に表示
   function getHighRRSession(jstNow) {
     const dow = jstNow.getDay();
     const h = jstNow.getHours();
 
+    // 土日（FX・指数・ゴールド休場中は24時間稼働の仮想通貨上位を表示）
     if ((dow === 6 && h >= 7) || dow === 0 || (dow === 1 && h < 6)) {
       return {
-        session: '週末休場中（月曜オープン待機）',
-        pairs: '休場中（週明けの窓開き・初動方向を確認）'
+        session: '週末稼働（FX/指数休場・仮想通貨のみ）',
+        items: [
+          { sym: 'ETHUSD', adr: 'ADR 6.50%' },
+          { sym: 'BTCUSD', adr: 'ADR 4.00%' }
+        ]
       };
     }
 
+    // 東京時間（7:00〜15:00）
     if (h >= 7 && h < 15) {
       return {
-        session: '東京時間（オセアニア〜仲値・アジア）',
-        pairs: 'USD/JPY ・ AUD/JPY ・ AUD/USD ・ NZD/JPY'
+        session: '東京時間（9:00〜15:00 アジア・仲値）',
+        items: [
+          { sym: 'XAUUSD', adr: 'ADR 2.73%' },
+          { sym: 'BTCUSD', adr: 'ADR 4.00%' },
+          { sym: 'USDJPY', adr: 'ADR 0.72%', sub: true },
+          { sym: 'JP225',  adr: 'アジア指数', sub: true }
+        ]
       };
-    } else if (h >= 15 && h < 21) {
+    }
+    // 欧州・ロンドン時間（15:00〜21:00）
+    else if (h >= 15 && h < 21) {
       return {
-        session: '欧州・ロンドン時間（トレンド発生・初動）',
-        pairs: 'EUR/USD ・ GBP/USD ・ GBP/JPY ・ EUR/JPY ・ GOLD'
+        session: '欧州・ロンドン時間（16:00〜21:00 初動）',
+        items: [
+          { sym: 'XAUUSD', adr: 'ADR 2.73%' },
+          { sym: 'NAS100', adr: 'ADR 1.49%' },
+          { sym: 'GBPNZD', adr: 'ADR 1.00%', sub: true },
+          { sym: 'GBPJPY', adr: 'ADR 0.92%', sub: true }
+        ]
       };
-    } else if (h >= 21 || h < 2) {
+    }
+    // NY時間（21:00〜翌2:00）：最大ボラティリティ
+    else if (h >= 21 || h < 2) {
       return {
-        session: 'NY時間（ロンドン重複・最大ボラティリティ）',
-        pairs: 'GOLD (XAUUSD) ・ USD/JPY ・ EUR/USD ・ US30 / NAS100'
+        session: 'NY時間（21:30〜翌2:00 最大ボラ・高RR集中）',
+        items: [
+          { sym: 'XAUUSD', adr: 'ADR 2.73%' },
+          { sym: 'NAS100', adr: 'ADR 1.49%' },
+          { sym: 'BTCUSD', adr: 'ADR 4.00%' },
+          { sym: 'ETHUSD', adr: 'ADR 6.50%', sub: true }
+        ]
       };
-    } else {
+    }
+    // NY後半〜早朝ロールオーバー（2:00〜7:00）
+    else {
       return {
-        session: 'NY後半〜早朝ロールオーバー（レンジ・確定攻防）',
-        pairs: 'USD/JPY ・ EUR/USD（スプレッド拡大に注意）'
+        session: 'NY引け〜早朝（2:00〜7:00 スプレッド注意）',
+        items: [
+          { sym: 'BTCUSD', adr: 'ADR 4.00%' },
+          { sym: 'ETHUSD', adr: 'ADR 6.50%' },
+          { sym: 'XAUUSD', adr: 'ADR 2.73%', sub: true }
+        ]
       };
     }
   }
 
-  // 時間3分割フェーズ判定（0〜33.3%: 序盤 / 33.3〜66.6%: 中盤 / 66.6〜100%: 終盤）
   function getCandlePhase(progressPct) {
     if (progressPct < 33.34) {
       return {
@@ -1063,7 +1127,12 @@
     }
 
     const rr = getHighRRSession(jstNow);
-    document.getElementById('rrPairs').textContent = rr.pairs;
+    document.getElementById('rrPairs').innerHTML = rr.items.map(item => `
+      <span class="rr-chip ${item.sub ? 'sub' : ''}">
+        <span>${item.sym}</span>
+        <span class="adr-tag">${item.adr}</span>
+      </span>
+    `).join('');
     document.getElementById('rrSession').textContent = rr.session;
 
     const tfList = MODES[currentMode];
@@ -1080,7 +1149,6 @@
       if (remEl) remEl.textContent = formatRemaining(remMs, tfId);
       if (closeEl) closeEl.textContent = formatCloseTime(end, tfId);
 
-      // 3分割ゲージ更新
       const s1 = Math.min(100, Math.max(0, (pct / 33.333) * 100));
       const s2 = pct <= 33.333 ? 0 : Math.min(100, ((pct - 33.333) / 33.333) * 100);
       const s3 = pct <= 66.666 ? 0 : Math.min(100, ((pct - 66.666) / 33.334) * 100);
@@ -1112,7 +1180,6 @@
       }
       if (aimPoint) aimPoint.textContent = phase.aimPoint;
 
-      // TargetChangeボタン＆4画面表示（現在のフェーズに応じた推奨ボタンを強調＋4画面構成）
       const tcEl = document.getElementById(`tc-${tfId}`);
       if (tcEl) {
         const rec = info[phase.strategyType];
@@ -1133,7 +1200,6 @@
     }
   }
 
-  // モード切替イベント
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.mode === currentMode);
     btn.addEventListener('click', () => {
@@ -1146,7 +1212,6 @@
     });
   });
 
-  // サマータイム切替イベント
   document.getElementById('dstToggleBtn').addEventListener('click', () => {
     if (dstSetting === 'auto') dstSetting = 'summer';
     else if (dstSetting === 'summer') dstSetting = 'winter';
@@ -1155,7 +1220,6 @@
     updateAll();
   });
 
-  // テスト時刻モーダル制御
   const testModal = document.getElementById('testModal');
   const testBtn = document.getElementById('testTimeBtn');
   const testInput = document.getElementById('testDatetimeInput');
